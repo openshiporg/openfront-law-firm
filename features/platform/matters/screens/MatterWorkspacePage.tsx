@@ -8,13 +8,15 @@ import type { WorkQueuePageInfo } from '@/features/platform/operations/lib/workQ
 import { getMatterWorkspace } from '../actions/getMatterWorkspace'
 import { sectionEmptyCopy } from '@/features/platform/lib/emptyCopy'
 import { DeskCreatePanel } from '@/features/platform/desks/DeskCreatePanel'
+import { getMatterParties } from '@/features/platform/parties/partyActions'
+import { MatterPartiesPanel } from '@/features/platform/parties/PartyPanels'
 import { getFirmTimeZone } from '@/features/platform/lib/firmTimeZone'
 import { PracticeRowAction } from '@/features/platform/components/PracticeRowAction'
 import { getMatterAdministration } from '../actions/getMatterAdministration'
 import { ConfidentialityPanel, EthicalWallsPanel, MatterTeamPanel, StatusHistoryList } from '../components/MatterAdministrationPanels'
 
 export async function MatterWorkspacePage({ matterId, teamPage = 1, partyPage = 1, communicationPage = 1, deadlinePage = 1, taskPage = 1, documentPage = 1, invoicePage = 1 }: { matterId: string; teamPage?: number; partyPage?: number; communicationPage?: number; deadlinePage?: number; taskPage?: number; documentPage?: number; invoicePage?: number }) {
-  const [result, timeZone, admin] = await Promise.all([getMatterWorkspace(matterId, { teamPage, partyPage, communicationPage, deadlinePage, taskPage, documentPage, invoicePage }), getFirmTimeZone(), getMatterAdministration(matterId)])
+  const [result, timeZone, admin, parties] = await Promise.all([getMatterWorkspace(matterId, { teamPage, partyPage, communicationPage, deadlinePage, taskPage, documentPage, invoicePage }), getFirmTimeZone(), getMatterAdministration(matterId), getMatterParties(matterId)])
   if (!result.success && result.notFound) notFound()
   if (!result.success) {
     return <PracticePage title="Matter unavailable" description="The requested matter was not returned within the current authorization scope." trail={[{ label: 'Matters', href: '/dashboard/platform/matters' }, { label: 'Matter unavailable' }]}><ErrorBanner>{result.error}</ErrorBanner></PracticePage>
@@ -102,6 +104,7 @@ export async function MatterWorkspacePage({ matterId, teamPage = 1, partyPage = 
                 </ul>
               ) : <EmptyState className="px-4 py-3" title="No dockets" />}
             </Panel>
+            <MatterPartiesPanel matterId={matter.id} parties={parties} />
             <MatterTeamPanel matterId={matter.id} team={admin.team} />
             <ConfidentialityPanel matterId={matter.id} confidentiality={matter.confidentiality} />
             <EthicalWallsPanel matterId={matter.id} walls={admin.walls} />
