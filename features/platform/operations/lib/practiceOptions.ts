@@ -14,6 +14,13 @@ function text(row: Row, ...path: string[]): string {
   for (const key of path) value = value && typeof value === 'object' ? (value as Row)[key] : undefined
   return typeof value === 'string' || typeof value === 'number' ? String(value) : ''
 }
+// A full name ("Thomas Whitfield") is split into words and every word must match some
+// name field, so first and last name typed together still find the person.
+function contactNameWhere(q: { contains: string; mode: 'insensitive' }): Record<string, unknown> {
+  const fields = (word: string) => ({ OR: ['firstName', 'lastName', 'organizationName', 'preferredName', 'primaryEmail'].map((field) => ({ [field]: { contains: word, mode: q.mode } })) })
+  const words = q.contains.split(/\s+/).filter(Boolean).slice(0, 6)
+  return words.length > 1 ? { AND: words.map(fields) } : fields(q.contains)
+}
 export type PracticeOptionDefinition = { query: string; where: (q: { contains: string; mode: 'insensitive' }) => Record<string, unknown>; map: (row: Row) => PracticeOption }
 
 export const PRACTICE_OPTION_SEARCH_LIMIT = 25
@@ -46,13 +53,13 @@ export const practiceOptionDefinitions: Record<PracticeOptionKind, PracticeOptio
   },
   contact: {
     query: `query ContactOptions($where: ContactWhereInput!, $take: Int!, $skip: Int!) { rows: contacts(where: $where, orderBy: [{ lastName: asc }, { id: asc }], take: $take, skip: $skip) { id displayName primaryEmail } }`,
-    where: (q) => ({ status: { not: { equals: 'archived' } }, OR: [{ firstName: q }, { lastName: q }, { organizationName: q }, { preferredName: q }, { primaryEmail: q }] }),
+    where: (q) => ({ status: { not: { equals: 'archived' } }, ...contactNameWhere(q) }),
     map: (row) => ({ value: text(row, 'id'), label: `${text(row, 'displayName')}${text(row, 'primaryEmail') ? ` · ${text(row, 'primaryEmail')}` : ''}` }),
   },
   // People the firm acts for or may act for: never the other side of a matter.
   clientContact: {
     query: `query ClientContactOptions($where: ContactWhereInput!, $take: Int!, $skip: Int!) { rows: contacts(where: $where, orderBy: [{ lastName: asc }, { id: asc }], take: $take, skip: $skip) { id displayName primaryEmail } }`,
-    where: (q) => ({ status: { notIn: ['archived', 'opposing'] }, OR: [{ firstName: q }, { lastName: q }, { organizationName: q }, { preferredName: q }, { primaryEmail: q }] }),
+    where: (q) => ({ status: { notIn: ['archived', 'opposing'] }, ...contactNameWhere(q) }),
     map: (row) => ({ value: text(row, 'id'), label: `${text(row, 'displayName')}${text(row, 'primaryEmail') ? ` · ${text(row, 'primaryEmail')}` : ''}` }),
   },
   matter: {
