@@ -128,7 +128,9 @@ export async function startIntake(_previous: IntakeStartState, formData: FormDat
     officeId: String(formData.get('officeId') ?? '') || null,
     practiceAreaId: String(formData.get('practiceAreaId') ?? '') || null,
     assignedToId: String(formData.get('assignedToId') ?? '') || null,
+    contactId: String(formData.get('contactId') ?? '') || null,
   }
+  if (String(formData.get('contactSource') ?? '') === 'existing' && !values.contactId) return { ok: false, message: 'Choose the existing contact this intake is for.' }
   const response = await keystoneClient<{ startClientIntake: { intake: { id: string; intakeNumber: string }; conflictCheck: { id: string; checkNumber: string } } }>(`
     mutation StartClientIntake(
       $contactType: String!
@@ -144,6 +146,7 @@ export async function startIntake(_previous: IntakeStartState, formData: FormDat
       $officeId: ID
       $practiceAreaId: ID
       $assignedToId: ID
+      $contactId: ID
     ) {
       startClientIntake(
         contactType: $contactType
@@ -159,6 +162,7 @@ export async function startIntake(_previous: IntakeStartState, formData: FormDat
         officeId: $officeId
         practiceAreaId: $practiceAreaId
         assignedToId: $assignedToId
+        contactId: $contactId
       ) { intake { id intakeNumber } conflictCheck { id checkNumber } }
     }
   `, values)

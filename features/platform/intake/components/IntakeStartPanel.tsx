@@ -10,7 +10,7 @@ import { SearchableOptionSelect } from '@/features/platform/components/Searchabl
 import { startIntake, type IntakeSetup, type IntakeStartState } from '../actions/startIntake'
 import { useKeptForm } from '../../components/useKeptForm'
 
-const contactTypes = [['person', 'Person'], ['organization', 'Organization']] as const
+const contactTypes = [['person', 'Person'], ['organization', 'Organization'], ['existing', 'Existing contact']] as const
 
 export function IntakeStartPanel({ setup }: { setup: IntakeSetup }) {
   const [contactType, setContactType] = useState('person')
@@ -27,21 +27,24 @@ export function IntakeStartPanel({ setup }: { setup: IntakeSetup }) {
       <form {...actionForm} aria-labelledby="new-intake-heading" className="min-w-0">
         <div className="space-y-5 p-4">
           <fieldset className="min-w-0">
-            <legend className="mb-1.5 text-xs font-medium text-muted-foreground">Contact type</legend>
+            <legend className="mb-1.5 text-xs font-medium text-muted-foreground">Who is it for</legend>
             <div role="radiogroup" className={trackClass}>
               {contactTypes.map(([value, text]) => (
                 <label key={value} className={cn(trackItemClass(contactType === value), 'cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50')}>
-                  <input type="radio" name="contactType" value={value} checked={contactType === value} onChange={() => setContactType(value)} className="sr-only" />
+                  <input type="radio" name="contactSource" value={value} checked={contactType === value} onChange={() => setContactType(value)} className="sr-only" />
                   {text}
                 </label>
               ))}
             </div>
+            <input type="hidden" name="contactType" value={contactType === 'organization' ? 'organization' : 'person'} />
           </fieldset>
 
           <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {contactType === 'person' ? <><Field id="firstName" label="First name" required /><Field id="lastName" label="Last name" required /></> : <Field id="organizationName" label="Organization name" required />}
-            <Field id="email" label="Email" type="email" />
-            <Field id="phone" label="Phone" type="tel" />
+            {contactType === 'existing' ? <SearchableOptionSelect id="contactId" label="Contact (a returning client keeps one record)" name="contactId" emptyLabel="Choose a contact" kind="contact" options={[]} required /> : <>
+              {contactType === 'person' ? <><Field id="firstName" label="First name" required /><Field id="lastName" label="Last name" required /></> : <Field id="organizationName" label="Organization name" required />}
+              <Field id="email" label="Email" type="email" />
+              <Field id="phone" label="Phone" type="tel" />
+            </>}
           </div>
 
           <div className="grid min-w-0 gap-4 border-t border-border pt-5 sm:grid-cols-2 xl:grid-cols-3">

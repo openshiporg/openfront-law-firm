@@ -1274,6 +1274,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
           officeId: ID
           practiceAreaId: ID
           assignedToId: ID
+          contactId: ID
         ): ClientIntakeStartResult!
 
         inviteFirmMember(

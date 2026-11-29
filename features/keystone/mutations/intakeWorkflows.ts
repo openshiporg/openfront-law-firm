@@ -170,10 +170,21 @@ export async function startClientIntake(
     officeId?: string | null
     practiceAreaId?: string | null
     assignedToId?: string | null
+    /** An existing contact (a returning client, say). When given, no new contact is created. */
+    contactId?: string | null
   },
   context: Context,
 ) {
   const { firmId, userId } = requirePermission(context, 'canManageIntake', { humanOnly: true })
+  const existingContactId = typeof args.contactId === 'string' && args.contactId.trim() ? args.contactId.trim() : null
+  if (existingContactId) {
+    const found = await (context.prisma as any).contact.findFirst({
+      where: { id: existingContactId, firmId, status: { notIn: ['archived', 'opposing'] } },
+      select: { contactType: true, firstName: true, lastName: true, organizationName: true, primaryEmail: true, primaryPhone: true },
+    })
+    if (!found) throw new Error('The selected contact is unavailable in this firm.')
+    args = { ...args, contactType: found.contactType, firstName: found.firstName, lastName: found.lastName, organizationName: found.organizationName, email: found.primaryEmail, phone: found.primaryPhone }
+  }
   if (!permissions.canManagePeople({ session: context.session as any }) || !permissions.canRunConflictChecks({ session: context.session as any })) {
     throw new Error('Starting an intake requires people-management and conflict-check permission.')
   }
@@ -214,7 +225,7 @@ export async function startClientIntake(
       if (!membership) throw new Error('The selected assignee is not an active firm member.')
     }
     const suffix = randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase()
-    const contact = await tx.contact.create({
+    const contact = existingContactId ? await tx.contact.findFirst({ where: { id: existingContactId, firmId, status: { notIn: ['archived', 'opposing'] } }, select: { id: true } }) : await tx.contact.create({
       data: {
         firmId,
         contactType: args.contactType,
@@ -228,6 +239,7 @@ export async function startClientIntake(
       },
       select: { id: true },
     })
+    if (!contact) throw new Error('The selected contact is unavailable in this firm.')
     const intake = await tx.intake.create({
       data: {
         firmId,
@@ -306,7 +318,7 @@ export async function startClientIntake(
       category: 'legal_workflow',
       intakeId: intake.id,
       contactId: contact.id,
-      metadata: { conflictCheckId: conflictCheck.id, source, adversePartyContactIds: adverseContacts.map((adverse) => adverse.id) },
+      metadata: { conflictCheckId: conflictCheck.id, source, existingContact: Boolean(existingContactId), adversePartyContactIds: adverseContacts.map((adverse) => adverse.id) },
     })
     return { intake, contact, conflictCheck }
   })

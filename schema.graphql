@@ -9284,7 +9284,7 @@ type Mutation {
   removeCommunicationParticipant(participantId: ID!, reason: String!): CommunicationParticipantResult!
   applyContactImport(connectionId: ID!, idempotencyKey: String!, rows: [ContactImportRowInput!]!): ContactImportResult!
   preparePracticeExport(scope: String!, idempotencyKey: String!, limit: Int): PracticeExportResult!
-  startClientIntake(contactType: String!, firstName: String, lastName: String, organizationName: String, email: String, phone: String, title: String!, source: String, summary: String, adversePartySummary: String, officeId: ID, practiceAreaId: ID, assignedToId: ID): ClientIntakeStartResult!
+  startClientIntake(contactType: String!, firstName: String, lastName: String, organizationName: String, email: String, phone: String, title: String!, source: String, summary: String, adversePartySummary: String, officeId: ID, practiceAreaId: ID, assignedToId: ID, contactId: ID): ClientIntakeStartResult!
   inviteFirmMember(name: String!, email: String!, roleId: ID!, officeId: ID): StaffInvitationResult!
   changeFirmMemberAccess(membershipId: ID!, roleId: ID, officeId: ID, changeOffice: Boolean!, toStatus: String, reason: String!): ControlledRecordProjection!
   updateFirmRoleAuthority(roleId: ID!, grantedPermissions: [String!]!, status: String, reason: String!): FirmRoleAuthorityResult!
