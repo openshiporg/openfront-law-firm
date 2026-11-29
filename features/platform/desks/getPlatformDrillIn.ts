@@ -116,12 +116,12 @@ const drillIns: Record<string, DrillInDefinition> = {
     related: (r) => [matterLink(r)],
   },
   consultation: {
-    root: 'consultation', kind: 'Consultation', notice: 'Consultation times are shown in the consultation’s own time zone. Calendar delivery and reminders require a configured integration.',
+    root: 'consultation', kind: 'Consultation', notice: 'Consultation times are shown in the consultation’s own time zone.',
     query: 'consultation(where: { id: $id }) { id status startsAt endsAt timezone location feeMinor currencyCode intake { id intakeNumber title } host { name } }',
     title: (r) => label(r.intake?.title, 'Prospective-client consultation'),
     zone: (r) => r.timezone,
     facts: (r, f) => [
-      ['Intake', label(r.intake?.intakeNumber)], ['Host', label(r.host?.name, 'Unassigned')], ['Starts', f.date(r.startsAt)], ['Ends', f.date(r.endsAt)], ['Time zone', label(r.timezone)], ['Location', label(r.location)],
+      ['Intake', label(r.intake?.intakeNumber)], ['Host', label(r.host?.name, 'Unassigned')], ['Starts', f.date(r.startsAt)], ['Ends', f.date(r.endsAt)], ['Time zone', label(r.timezone)], ['Location', label(r.location, 'The firm’s office (the client sees the office address)')],
       ['Consultation fee', Number(r.feeMinor) > 0 ? money(r.feeMinor, r.currencyCode) : 'No fee'],
       ...(Number(r.feeMinor) > 0 && r.feePayment !== 'hidden' ? [['Fee payment', consultationFeeState(r.feePayment as FeePayment | null | undefined)] as [string, string]] : []),
     ],

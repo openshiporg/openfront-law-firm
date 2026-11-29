@@ -52,6 +52,25 @@ export function canOpenPlatformPath(pathname: string, user: SidebarUser) {
   return roleAllows(match[1], user)
 }
 
+/**
+ * The raw data screens (/dashboard, /dashboard/models, /dashboard/<list>/...) are for the
+ * people who manage the firm. Known permissions without canManageFirm hide them; an older
+ * session shape without permission keys keeps them.
+ */
+export function canUseDataModels(user: SidebarUser) {
+  const granted = user?.role?.permissions
+  return !Array.isArray(granted) || granted.includes('canManageFirm')
+}
+
+const dashboardOwnRoutes = new Set(['platform', 'onboarding', 'no-access', 'signin', 'signup', 'reset', 'init'])
+
+/** True for /dashboard itself, /dashboard/models and every /dashboard/<list> page. */
+export function isDataModelPath(pathname: string) {
+  const match = /^\/dashboard(?:\/([^/?#]*))?/.exec(pathname)
+  if (!match) return false
+  return !dashboardOwnRoutes.has(match[1] ?? '')
+}
+
 /** Only an explicit false hides navigation; an unknown user is left to the middleware. */
 export function canUseDashboardNav(user: SidebarUser) {
   return user?.role?.canAccessDashboard !== false

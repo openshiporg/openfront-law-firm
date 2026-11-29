@@ -7,6 +7,8 @@ import { formatInstant, validTimeZone } from '@/features/platform/lib/datetime'
 import { getFirmTimeZone } from '@/features/platform/lib/firmTimeZone'
 import { formatMinorUnits } from '@/features/platform/lib/money'
 import { registerHref } from '@/features/platform/operations/lib/workspaceRegister'
+import { getAuthenticatedUser } from '@/features/dashboard/actions/auth'
+import { canOpenPlatformPath } from '@/features/dashboard/lib/sidebarAccess'
 import type { WorkQueuePageInfo } from '@/features/platform/operations/lib/workQueuePagination'
 import {
   EmptyState,
@@ -42,7 +44,8 @@ import {
 type ArRow = { id: string; invoiceNumber: string; status: string; balanceDueMinor: number; currencyCode: string; dueAt?: string | null; matter?: { matterNumber?: string | null } | null; client?: { displayName?: string | null } | null }
 
 export async function PracticeReportsPanel({ auditPage = 1, reportDeadlinePage = 1 }: { auditPage?: number; reportDeadlinePage?: number }) {
-  const [reports, timeZone] = await Promise.all([getPracticeReports(auditPage, reportDeadlinePage), getFirmTimeZone()])
+  const [reports, timeZone, session] = await Promise.all([getPracticeReports(auditPage, reportDeadlinePage), getFirmTimeZone(), getAuthenticatedUser()])
+  const sessionUser = session.success ? session.data?.authenticatedItem : null
   const notices: string[] = []
   const arSourceRows = reports.ar.success ? reports.ar.data.invoices : null
   if (arSourceRows === null) notices.push('Invoices are hidden for your role.')
@@ -66,6 +69,8 @@ export async function PracticeReportsPanel({ auditPage = 1, reportDeadlinePage =
     ['Expenses', registerHref('time-expenses', { view: 'expenses' })],
     ['Client ledgers', registerHref('accounting', { view: 'ledgers' })],
   ]
+  // A list this role cannot open is not offered.
+  const openRegisters = registers.filter(([, href]) => canOpenPlatformPath(href, sessionUser))
 
   return (
     <section className="min-w-0 space-y-6" aria-labelledby="operational-reports-heading">
@@ -75,7 +80,7 @@ export async function PracticeReportsPanel({ auditPage = 1, reportDeadlinePage =
         actions={(
           <nav aria-label="Full lists">
             <Track>
-              {registers.map(([label, href]) => <Link key={label} href={href} className={pillClass}>{label}</Link>)}
+              {openRegisters.map(([label, href]) => <Link key={label} href={href} className={pillClass}>{label}</Link>)}
             </Track>
           </nav>
         )}

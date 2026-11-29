@@ -43,7 +43,7 @@ import { OnboardingCards } from '@/features/platform/onboarding/components/Onboa
 import { dismissOnboarding } from '@/features/platform/onboarding/actions/onboarding'
 import { platformNavGroups, platformStandaloneItems, getPlatformNavItemsWithBasePath } from '@/features/platform/lib/navigation'
 import { useDashboard } from '../context/DashboardProvider'
-import { visiblePlatformItems, visibleSidebarLists } from '../lib/sidebarAccess'
+import { canUseDataModels, visiblePlatformItems, visibleSidebarLists } from '../lib/sidebarAccess'
 
 interface User {
   id: string;
@@ -53,6 +53,7 @@ interface User {
   role?: {
     canAccessDashboard?: boolean;
     canManageOnboarding?: boolean;
+    permissions?: string[] | null;
   };
 }
 
@@ -89,6 +90,8 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
     },
     [pathname]
   )
+
+  const showDataModels = canUseDataModels(user)
 
   // Convert lists to sidebar links format
   const modelLinks = visibleSidebarLists(listsArray as any[], user).map((list: any) => ({
@@ -135,8 +138,8 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
       </SidebarHeader>
 
       <SidebarContent className="no-scrollbar gap-0.5">
-        {/* Dashboard Home Link */}
-        <SidebarGroup>
+        {/* Dashboard Home Link: the data-model home, for firm managers only */}
+        {showDataModels ? <SidebarGroup>
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={isLinkActive('/dashboard')}>
@@ -147,7 +150,7 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
-        </SidebarGroup>
+        </SidebarGroup> : null}
 
         {/* Platform Routes */}
         <SidebarGroup>
@@ -269,7 +272,7 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
         </SidebarGroup>
 
         {/* Models */}
-        <SidebarGroup>
+        {showDataModels ? <SidebarGroup>
           <SidebarGroupLabel>Models</SidebarGroupLabel>
           <SidebarMenu className="group-has-[[data-collapsible=icon]]/sidebar-wrapper:hidden">
             <Collapsible
@@ -355,7 +358,7 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
               </SidebarMenuItem>
             </DropdownMenu>
           </SidebarMenu>
-        </SidebarGroup>
+        </SidebarGroup> : null}
       </SidebarContent>
       
       <SidebarFooter>
@@ -381,7 +384,7 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
         </div>
         
         {/* User Profile */}
-        {user && <UserProfileClient user={user} />}
+        {user && <UserProfileClient user={user} canOpenRecord={showDataModels} />}
       </SidebarFooter>
       
       <SidebarRail />

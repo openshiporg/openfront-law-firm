@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { getAuthenticatedUser } from '@/features/dashboard/actions/auth'
+import { canOpenPlatformPath } from '@/features/dashboard/lib/sidebarAccess'
 import type { ReactNode } from 'react'
 
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
@@ -38,7 +40,10 @@ async function rows<T>(query: string, variables: Record<string, unknown>, key: s
 const path = (desk: string, kind: string, id: string) => `/dashboard/platform/${desk}/${kind}/${encodeURIComponent(id)}`
 
 export async function MyWorkPage() {
-  const [viewer, timeZone] = await Promise.all([me(), getFirmTimeZone()])
+  const [viewer, timeZone, session] = await Promise.all([me(), getFirmTimeZone(), getAuthenticatedUser()])
+  // A link to a page this role cannot open is not shown.
+  const sessionUser = session.success ? session.data?.authenticatedItem : null
+  const canOpen = (href: string) => canOpenPlatformPath(href, sessionUser)
   if (!viewer) {
     return <PracticePage title="My work" description="Your consultations, matters and work."><EmptyState title="Sign in again to see your work." /></PracticePage>
   }
@@ -109,7 +114,7 @@ export async function MyWorkPage() {
                 {section.title}
                 {section.rows ? <span className="lf-figures text-sm font-normal text-muted-foreground">{section.rows.length}</span> : null}
               </h2>
-              {section.all && section.rows ? <Link href={section.all.href} className={actionLinkClass}>{section.all.label}</Link> : null}
+              {section.all && section.rows && canOpen(section.all.href) ? <Link href={section.all.href} className={actionLinkClass}>{section.all.label}</Link> : null}
             </header>
             {section.rows === null ? (
               <EmptyState className="border-t border-border" title="Your role does not include this." />
@@ -129,7 +134,7 @@ export async function MyWorkPage() {
                   )
                   return (
                     <li key={row.id}>
-                      {row.href ? (
+                      {row.href && canOpen(row.href) ? (
                         <Link href={row.href} className="flex min-h-11 min-w-0 items-center justify-between gap-3 px-4 py-2.5 outline-none transition-colors hover:bg-[var(--lf-manila)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--lf-rust)]/40">{body}</Link>
                       ) : <div className="flex min-h-11 min-w-0 items-center justify-between gap-3 px-4 py-2.5">{body}</div>}
                     </li>

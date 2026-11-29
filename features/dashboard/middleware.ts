@@ -4,7 +4,7 @@ import { getServerGraphQLTarget } from "@/features/dashboard/lib/getBaseUrl";
 import { GraphQLClient } from 'graphql-request';
 import { safeErrorSummary, sanitizeDashboardRedirect } from './lib/security';
 import { isDashboardRoute, publicSignUpsAllowed } from './lib/authFlow';
-import { canOpenPlatformPath } from './lib/sidebarAccess';
+import { canOpenPlatformPath, canUseDataModels, isDataModelPath } from './lib/sidebarAccess';
 
 const basePath = "/dashboard";
 
@@ -140,6 +140,16 @@ export async function handleDashboardRoutes(
 
   // A platform page the role cannot use is hidden from its sidebar and is a 404 by direct URL.
   if (user && !canOpenPlatformPath(pathname, user)) {
+    return NextResponse.rewrite(new URL(`${basePath}/platform/unavailable`, request.url));
+  }
+
+  // The raw data screens are for firm managers. Other staff land on their own desk, and a
+  // data screen opened by direct URL is a 404 for them.
+  const isOwnAuthRoute = isInitRoute || isSigninRoute || isNoAccessRoute || isResetRoute || isDashboardRoute(pathname, 'signup');
+  if (user && !isOwnAuthRoute && isDataModelPath(pathname) && !canUseDataModels(user)) {
+    if (pathname === basePath || pathname === `${basePath}/`) {
+      return NextResponse.redirect(new URL(`${basePath}/platform/my-work`, request.url));
+    }
     return NextResponse.rewrite(new URL(`${basePath}/platform/unavailable`, request.url));
   }
 

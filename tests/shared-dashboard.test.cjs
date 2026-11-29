@@ -206,6 +206,19 @@ test('a platform page hidden from the sidebar cannot be opened by direct URL', (
   assert.equal(access.canOpenPlatformPath('/dashboard/platform/team', { role: { canAccessDashboard: true } }), true);
 });
 
+test('the raw data screens are for firm managers only', () => {
+  const access = sandbox().load('features/dashboard/lib/sidebarAccess.ts');
+  for (const path of ['/dashboard', '/dashboard/', '/dashboard/models', '/dashboard/users', '/dashboard/users/create', '/dashboard/firms/create', '/dashboard/api-keys'])
+    assert.equal(access.isDataModelPath(path), true, path);
+  for (const path of ['/dashboard/platform/today', '/dashboard/signin', '/dashboard/no-access', '/dashboard/onboarding', '/dashboard/reset', '/account'])
+    assert.equal(access.isDataModelPath(path), false, path);
+  const billing = { role: { canAccessDashboard: true, permissions: ['canAccessDashboard', 'canReadBilling'] } };
+  const admin = { role: { canAccessDashboard: true, permissions: ['canAccessDashboard', 'canManageFirm'] } };
+  assert.equal(access.canUseDataModels(billing), false);
+  assert.equal(access.canUseDataModels(admin), true);
+  assert.equal(access.canUseDataModels({ role: { canAccessDashboard: true } }), true);
+});
+
 test('formatInZone: viewer zone by default, explicit zone when given, labelled', () => {
   const t = sandbox().load('features/dashboard/lib/storeTime.ts');
   const d = new Date('2026-11-02T18:00:00Z');

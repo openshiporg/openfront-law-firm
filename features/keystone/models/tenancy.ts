@@ -31,7 +31,8 @@ export const Firm = list({
   hooks: activeFirmRelationshipHooks({ lifecycle: "firm" }),
   ui: { listView: { initialColumns: ["name", "slug", "status", "defaultTimezone"] } },
   fields: {
-    isDemo: checkbox({ defaultValue: false, access: { create: denyAll, update: denyAll } }),
+    // Never settable and never used by the product; kept out of every screen.
+    isDemo: checkbox({ defaultValue: false, access: { create: denyAll, update: denyAll }, ui: { createView: { fieldMode: "hidden" }, itemView: { fieldMode: "hidden" }, listView: { fieldMode: "hidden" } } }),
     name: text({ validation: { isRequired: true } }),
     displayName: text({ validation: { length: { min: 2, max: 120 } } }),
     shortName: text({ validation: { length: { min: 2, max: 40 } } }),

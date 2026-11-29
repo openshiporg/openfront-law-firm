@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, ArrowUpRight, Settings2 } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 
 import { PracticeRowAction } from '@/features/platform/components/PracticeRowAction'
 import { PracticeLoadError, PracticePage, PracticeStatus } from '@/features/platform/components/PracticeSurface'
@@ -52,7 +52,6 @@ export async function PlatformDrillInPage({ desk, kind, recordId }: { desk: Excl
       <PracticeRowAction id={recordId} kind={actionKind} status={record.status} path={deskHref} canAct={canAct} />
       <Track>
         <Link href={deskHref} className={trackItemClass(false)}><ArrowLeft className="size-4" aria-hidden="true" />{deskName}</Link>
-        <Link href="/dashboard/models" className={trackItemClass(true)}><Settings2 className="size-4" aria-hidden="true" />Data model</Link>
       </Track>
     </>}
   >

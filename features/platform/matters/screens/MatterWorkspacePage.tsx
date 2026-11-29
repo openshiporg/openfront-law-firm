@@ -8,6 +8,8 @@ import type { WorkQueuePageInfo } from '@/features/platform/operations/lib/workQ
 import { getMatterWorkspace } from '../actions/getMatterWorkspace'
 import { sectionEmptyCopy } from '@/features/platform/lib/emptyCopy'
 import { DeskCreatePanel } from '@/features/platform/desks/DeskCreatePanel'
+import { getAuthenticatedUser } from '@/features/dashboard/actions/auth'
+import { canOpenPlatformPath, canUseDataModels } from '@/features/dashboard/lib/sidebarAccess'
 import { getMatterParties } from '@/features/platform/parties/partyActions'
 import { MatterPartiesPanel } from '@/features/platform/parties/PartyPanels'
 import { getFirmTimeZone } from '@/features/platform/lib/firmTimeZone'
@@ -16,7 +18,10 @@ import { getMatterAdministration } from '../actions/getMatterAdministration'
 import { ConfidentialityPanel, EthicalWallsPanel, MatterTeamPanel, StatusHistoryList } from '../components/MatterAdministrationPanels'
 
 export async function MatterWorkspacePage({ matterId, teamPage = 1, partyPage = 1, communicationPage = 1, deadlinePage = 1, taskPage = 1, documentPage = 1, invoicePage = 1 }: { matterId: string; teamPage?: number; partyPage?: number; communicationPage?: number; deadlinePage?: number; taskPage?: number; documentPage?: number; invoicePage?: number }) {
-  const [result, timeZone, admin, parties] = await Promise.all([getMatterWorkspace(matterId, { teamPage, partyPage, communicationPage, deadlinePage, taskPage, documentPage, invoicePage }), getFirmTimeZone(), getMatterAdministration(matterId), getMatterParties(matterId)])
+  const [result, timeZone, admin, parties, session] = await Promise.all([getMatterWorkspace(matterId, { teamPage, partyPage, communicationPage, deadlinePage, taskPage, documentPage, invoicePage }), getFirmTimeZone(), getMatterAdministration(matterId), getMatterParties(matterId), getAuthenticatedUser()])
+  // Links to pages this role cannot open are not shown.
+  const sessionUser = session.success ? session.data?.authenticatedItem : null
+  const canOpen = (href: string) => canOpenPlatformPath(href, sessionUser)
   if (!result.success && result.notFound) notFound()
   if (!result.success) {
     return <PracticePage title="Matter unavailable" description="The requested matter was not returned within the current authorization scope." trail={[{ label: 'Matters', href: '/dashboard/platform/matters' }, { label: 'Matter unavailable' }]}><ErrorBanner>{result.error}</ErrorBanner></PracticePage>
@@ -38,10 +43,10 @@ export async function MatterWorkspacePage({ matterId, teamPage = 1, partyPage = 
       <PracticeRowAction id={matter.id} kind="Matter" status={matter.status} path={`/dashboard/platform/matters/${encodeURIComponent(matter.id)}`} canAct={admin.canActOnMatter} timeZone={timeZone} />
       <Track>
         <Link href="/dashboard/platform/matters" className={trackItemClass(false)}><ArrowLeft className="size-4" aria-hidden="true" />Matters</Link>
-        <Link href={`/dashboard/matters/${encodeURIComponent(matter.id)}`} className={trackItemClass(false)}><Settings2 className="size-4" aria-hidden="true" />Fields</Link>
+        {canUseDataModels(sessionUser) ? <Link href={`/dashboard/matters/${encodeURIComponent(matter.id)}`} className={trackItemClass(false)}><Settings2 className="size-4" aria-hidden="true" />All fields</Link> : null}
         <Link href={`/dashboard/platform/matters/${encodeURIComponent(matter.id)}/research`} className={trackItemClass(true)}><BookOpenCheck className="size-4" aria-hidden="true" />Research</Link>
-        <Link href={`/dashboard/platform/ai/matters/${encodeURIComponent(matter.id)}`} className={trackItemClass(true)}><BrainCircuit className="size-4" aria-hidden="true" />AI evidence</Link>
-        <Link href="/dashboard/platform/billing#draft-invoice" className={trackItemClass(true)}><ReceiptText className="size-4" aria-hidden="true" />Bill</Link>
+        {canOpen('/dashboard/platform/ai') ? <Link href={`/dashboard/platform/ai/matters/${encodeURIComponent(matter.id)}`} className={trackItemClass(true)}><BrainCircuit className="size-4" aria-hidden="true" />AI evidence</Link> : null}
+        {canOpen('/dashboard/platform/billing') ? <Link href="/dashboard/platform/billing#draft-invoice" className={trackItemClass(true)}><ReceiptText className="size-4" aria-hidden="true" />Bill</Link> : null}
       </Track>
       </>}
     >
@@ -89,14 +94,14 @@ export async function MatterWorkspacePage({ matterId, teamPage = 1, partyPage = 
             <Panel
               id="dockets"
               title={<h2 className="flex min-w-0 items-baseline gap-2 text-sm font-semibold text-foreground"><span className="truncate">Dockets</span><span className="lf-figures text-xs font-normal text-muted-foreground">{(admin.dockets?.length ?? 0).toLocaleString()}</span></h2>}
-              actions={<Link href="/dashboard/platform/dockets" className={trackItemClass(false)}><Gavel className="size-3.5" aria-hidden="true" />Courts &amp; dockets</Link>}
+              actions={canOpen('/dashboard/platform/dockets') ? <Link href="/dashboard/platform/dockets" className={trackItemClass(false)}><Gavel className="size-3.5" aria-hidden="true" />Courts &amp; dockets</Link> : undefined}
               bodyClassName="p-0"
             >
               {!admin.dockets ? <EmptyState className="px-4 py-3" title="Dockets are unavailable to your role" /> : admin.dockets.length ? (
                 <ul className="divide-y divide-border">
                   {admin.dockets.map((docket) => <li key={docket.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5">
                     <div className="min-w-0">
-                      <h3 className="min-w-0 truncate font-mono text-sm font-medium text-foreground"><Link href={`/dashboard/platform/dockets/${encodeURIComponent(docket.id)}`} className="underline-offset-4 hover:underline">{docket.docketNumber}</Link></h3>
+                      <h3 className="min-w-0 truncate font-mono text-sm font-medium text-foreground">{canOpen('/dashboard/platform/dockets') ? <Link href={`/dashboard/platform/dockets/${encodeURIComponent(docket.id)}`} className="underline-offset-4 hover:underline">{docket.docketNumber}</Link> : docket.docketNumber}</h3>
                       <p className="mt-0.5 truncate text-xs text-muted-foreground">{[docket.title, docket.court?.name].filter(Boolean).join(' · ')}</p>
                     </div>
                     <StatusText status={docket.status} />
