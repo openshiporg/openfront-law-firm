@@ -36,6 +36,25 @@ export function unpaidRequestExpired(row: { feeMinor: number; status: string; cr
 }
 
 /** Releases held times whose fee was never paid. Runs inside the booking/availability transaction. */
+/** A request that lapsed (fee never paid, or its time passed unconfirmed) is no longer an inquiry:
+ * when it was the intake's only open consultation and staff have not started on the intake, the
+ * intake closes as withdrawn and its open conflict checks are cancelled, so neither sits in a staff queue. */
+async function closeIntakeAfterLapsedRequest(tx: any, input: { firmId: string; intakeId: string | null; consultationId: string; cause: string; note: string }) {
+  if (!input.intakeId) return;
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`intake:${input.firmId}:${input.intakeId}`}))`;
+  const otherOpen = await tx.consultation.count({ where: { firmId: input.firmId, intakeId: input.intakeId, id: { not: input.consultationId }, status: { in: ["requested", "scheduled"] } } });
+  if (otherOpen) return;
+  const intake = await tx.intake.findFirst({ where: { id: input.intakeId, firmId: input.firmId }, select: { id: true, status: true } });
+  if (!intake || intake.status !== "new") return;
+  const now = new Date();
+  await tx.intake.update({ where: { id: intake.id }, data: { status: "withdrawn", declineReason: input.note, decidedAt: now } });
+  await tx.conflictCheck.updateMany({
+    where: { firmId: input.firmId, intakeId: intake.id, status: { in: ["requested", "running", "review_required"] } },
+    data: { status: "cancelled", completedAt: now, summary: `Cancelled: ${input.note}` },
+  });
+  await recordAuditEvent(tx, { firmId: input.firmId, eventType: "intake.withdrawn", category: "legal_workflow", intakeId: intake.id, metadata: { fromStatus: "new", toStatus: "withdrawn", cause: input.cause, consultationId: input.consultationId } });
+}
+
 export async function releaseUnpaidConsultations(tx: any, firmId: string) {
   const cutoff = new Date(Date.now() - CONSULTATION_PAYMENT_WINDOW_MS);
   const stale = await tx.consultation.findMany({ where: { firmId, status: "requested", feeMinor: { gt: 0 }, createdAt: { lt: cutoff } }, select: { id: true, intakeId: true, feeMinor: true, status: true, createdAt: true } });
@@ -48,12 +67,14 @@ export async function releaseUnpaidConsultations(tx: any, firmId: string) {
     await tx.consultation.update({ where: { id: row.id }, data: { status: "cancelled", cancellationReason: "Consultation fee was not paid; the time was released." } });
     if (payment) await tx.payment.updateMany({ where: { firmId, idempotencyKey: consultationPaymentKey(row.id), status: "pending" }, data: { status: "cancelled", failedAt: new Date(), failureReason: "Checkout window ended" } });
     await recordAuditEvent(tx, { firmId, eventType: "consultation.payment_expired", category: "financial", intakeId: row.intakeId, metadata: { consultationId: row.id } });
+    await closeIntakeAfterLapsedRequest(tx, { firmId, intakeId: row.intakeId, consultationId: row.id, cause: "consultation_fee_not_paid", note: "The consultation fee was not paid and the held time was released." });
   }
   // A free request the firm never confirmed stops being a request once its time has passed.
   const missed = await tx.consultation.findMany({ where: { firmId, status: "requested", feeMinor: { lte: 0 }, startsAt: { lt: new Date() } }, select: { id: true, intakeId: true }, take: 50 });
   for (const row of missed) {
     await tx.consultation.update({ where: { id: row.id }, data: { status: "cancelled", cancellationReason: "The requested time passed before the firm confirmed it." } });
     await recordAuditEvent(tx, { firmId, eventType: "consultation.request_lapsed", category: "legal_workflow", intakeId: row.intakeId, metadata: { consultationId: row.id } });
+    await closeIntakeAfterLapsedRequest(tx, { firmId, intakeId: row.intakeId, consultationId: row.id, cause: "consultation_request_lapsed", note: "The requested time passed before the firm confirmed it." });
   }
 }
 
