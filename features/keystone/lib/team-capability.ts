@@ -32,7 +32,7 @@ export async function validateMatterTeamCapability(args: any, capability: Matter
   });
   if (granted !== matterIds.length) {
     args.addValidationError(capability === "canBill"
-      ? "Matter billing authority is not explicitly granted to this team member."
-      : "Matter editing authority is not explicitly granted to this team member.");
+      ? "You are not on this matter's team with billing rights. Open the matter, add yourself or the right person under Team with \"Can bill\", then try again."
+      : "You are not on this matter's team with editing rights. Open the matter, add yourself or the right person under Team with \"Can edit\", then try again.");
   }
 }

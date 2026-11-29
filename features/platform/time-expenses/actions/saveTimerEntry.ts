@@ -79,7 +79,7 @@ export async function saveTimerEntry(_previous: TimerSaveState, formData: FormDa
     },
   })
   if (!response.success || !response.data.createTimeEntry) {
-    return { ok: false, message: response.success ? 'The time entry was not saved.' : response.error, savedStartedAt: null }
+    return { ok: false, message: response.success ? 'The time entry was not saved.' : response.error.replace(/^TimeEntry:\s*/, ''), savedStartedAt: null }
   }
   revalidatePath('/dashboard/platform/time-expenses')
   revalidatePath('/dashboard/platform/billing')
