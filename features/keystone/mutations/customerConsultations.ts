@@ -402,7 +402,21 @@ export async function bookClientConsultation(
     if (!insideHours) throw new Error('Select an available time.')
     if (!receiver) throw new Error('This time is no longer available. Choose another time.')
     const suffix = randomUUID().slice(0, 8).toUpperCase()
-    const contact = await tx.contact.create({ data: { firmId: firm.id, ...splitPersonName(user.name), contactType: 'person', status: 'prospective_client', primaryEmail: user.email, conflictSearchAliases: [] } })
+    // A returning client keeps one contact record: a second request reuses the contact of their
+    // earlier request, so the conflict search does not flag the client against themself.
+    const earlier = await tx.consultation.findFirst({ where: { firmId: firm.id, accountId: user.id, intake: { primaryContact: { status: { notIn: ['archived', 'opposing'] } } } }, orderBy: { createdAt: 'desc' }, select: { intake: { select: { primaryContactId: true } } } })
+    const contact = earlier?.intake?.primaryContactId
+      ? { id: earlier.intake.primaryContactId as string }
+      : await tx.contact.create({ data: { firmId: firm.id, ...splitPersonName(user.name), contactType: 'person', status: 'prospective_client', primaryEmail: user.email, conflictSearchAliases: [] } })
+    // The same opposing party named again by the same client is the same person, not a new contact.
+    const earlierAdverse = earlier?.intake?.primaryContactId
+      ? await tx.intakeParticipant.findMany({ where: { firmId: firm.id, participantRole: 'adverse_party', contact: { status: 'opposing' }, intake: { primaryContactId: contact.id } }, select: { contact: { select: { id: true, firstName: true, lastName: true, organizationName: true } } }, take: 200 })
+      : []
+    const knownAdverse = new Map<string, string>()
+    for (const row of earlierAdverse) {
+      const key = normalizeConflictTerm(row.contact.organizationName || [row.contact.firstName, row.contact.lastName].filter(Boolean).join(' '))
+      if (key && !knownAdverse.has(key)) knownAdverse.set(key, row.contact.id)
+    }
     const intake = await tx.intake.create({ data: { firmId: firm.id, intakeNumber: `INT-${suffix}`, title: `${service.name} consultation`, status: 'new', source: 'website', primaryContactId: contact.id, openedById: receiver.userId, assignedToId: receiver.userId, officeId: receiver.officeId, summary, adversePartySummary: firstContact.opposingParties } })
     await tx.intakeParticipant.create({ data: { firmId: firm.id, intakeId: intake.id, contactId: contact.id, participantRole: 'prospective_client', status: 'active' } })
     const acceptedAt = new Date()
@@ -417,7 +431,8 @@ export async function bookClientConsultation(
       try { names = parseAdversePartyNames(firstContact.opposingParties, [user.name]) } catch { names = [] }
       for (const name of names.slice(0, 25)) {
         const identity = adversePartyContact(name)
-        const adverse = await tx.contact.create({ data: { firmId: firm.id, ...identity, status: 'opposing', primaryEmail: '', primaryPhone: '', conflictSearchAliases: [] } })
+        const knownId = knownAdverse.get(normalizeConflictTerm(name))
+        const adverse = knownId ? { id: knownId } : await tx.contact.create({ data: { firmId: firm.id, ...identity, status: 'opposing', primaryEmail: '', primaryPhone: '', conflictSearchAliases: [] } })
         await tx.intakeParticipant.create({ data: { firmId: firm.id, intakeId: intake.id, contactId: adverse.id, participantRole: 'adverse_party', status: 'active' } })
         await tx.conflictSearchTerm.create({ data: { firmId: firm.id, checkId: check.id, term: name, normalizedTerm: normalizeConflictTerm(name), termType: identity.contactType, sourceContactId: adverse.id, includeAliases: true } })
       }

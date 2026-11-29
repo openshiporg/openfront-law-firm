@@ -178,6 +178,7 @@ export async function startClientIntake(
   const { firmId, userId } = requirePermission(context, 'canManageIntake', { humanOnly: true })
   const existingContactId = typeof args.contactId === 'string' && args.contactId.trim() ? args.contactId.trim() : null
   if (existingContactId) {
+    if (!permissions.canReadPeople({ session: context.session as any })) throw new Error('Choosing an existing contact requires permission to read contacts.')
     const found = await (context.prisma as any).contact.findFirst({
       where: { id: existingContactId, firmId, status: { notIn: ['archived', 'opposing'] } },
       select: { contactType: true, firstName: true, lastName: true, organizationName: true, primaryEmail: true, primaryPhone: true },
@@ -185,8 +186,10 @@ export async function startClientIntake(
     if (!found) throw new Error('The selected contact is unavailable in this firm.')
     args = { ...args, contactType: found.contactType, firstName: found.firstName, lastName: found.lastName, organizationName: found.organizationName, email: found.primaryEmail, phone: found.primaryPhone }
   }
-  if (!permissions.canManagePeople({ session: context.session as any }) || !permissions.canRunConflictChecks({ session: context.session as any })) {
-    throw new Error('Starting an intake requires people-management and conflict-check permission.')
+  // Recording who is asking is part of taking an intake, so the intake permission covers the
+  // prospective client and the named adverse parties; editing contacts afterwards still needs people management.
+  if (!permissions.canRunConflictChecks({ session: context.session as any })) {
+    throw new Error('Starting an intake requires conflict-check permission.')
   }
   if (!['person', 'organization'].includes(args.contactType)) throw new Error('Contact type must be person or organization.')
   const firstName = text(args.firstName, 'First name', 120, args.contactType === 'person')
@@ -207,7 +210,6 @@ export async function startClientIntake(
 
   return runSerializableTransaction(prisma, async (tx: any) => {
     await assertCurrentCommandActor(tx, context, "canManageIntake");
-    await assertCurrentCommandActor(tx, context, "canManagePeople");
     await assertCurrentCommandActor(tx, context, "canRunConflictChecks");
     if (args.officeId) {
       const office = await tx.office.findFirst({ where: { id: args.officeId, firmId, status: 'active' }, select: { id: true } })
