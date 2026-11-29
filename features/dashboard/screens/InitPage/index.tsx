@@ -180,7 +180,7 @@ export function InitPage() {
               <h2 className="uppercase tracking-wider font-semibold text-sm">
                 Error
               </h2>
-              <span className="break-all text-sm opacity-75 font-normal">
+              <span className="break-words whitespace-normal text-sm opacity-75 font-normal">
                 {state.message}
               </span>
             </div>

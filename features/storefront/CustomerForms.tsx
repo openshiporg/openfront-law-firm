@@ -8,10 +8,13 @@ import { slotLabel, slotsByDay, slotTimeLabel, timezoneLabel, type AvailabilityS
 
 export function CustomerAuthForm({ mode, service, from = '', at = '' }: { mode: 'signin' | 'signup'; service: string; from?: string; at?: string }) {
   const [state, action, pending] = useActionState(customerAuthenticate, { error: null })
+  // Held in state so a refused sign-in keeps what was typed; only the password is asked again.
+  const [email, setEmail] = useState('')
+  const [name, setName] = useState('')
   return <form action={action} className="sf-form">
     <input type="hidden" name="mode" value={mode} /><input type="hidden" name="service" value={service} /><input type="hidden" name="from" value={from} /><input type="hidden" name="at" value={at} />
-    {mode === 'signup' && <label className="sf-field-label">Name<input className="sf-field" name="name" required maxLength={120} autoComplete="name" /></label>}
-    <label className="sf-field-label">Email<input className="sf-field" name="email" type="email" required maxLength={320} autoComplete="email" /></label>
+    {mode === 'signup' && <label className="sf-field-label">Name<input className="sf-field" name="name" required maxLength={120} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} /></label>}
+    <label className="sf-field-label">Email<input className="sf-field" name="email" type="email" required maxLength={320} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
     <label className="sf-field-label">
       <span className="flex items-baseline justify-between gap-3">Password{mode === 'signin' ? <Link className="sf-link text-xs font-normal" href="/account/reset">Forgot password?</Link> : <span className="sf-field-opt text-xs">12+ characters</span>}</span>
       <input className="sf-field" name="password" type="password" required minLength={12} maxLength={1000} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />

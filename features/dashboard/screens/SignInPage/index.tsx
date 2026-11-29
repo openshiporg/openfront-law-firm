@@ -1,5 +1,6 @@
 // Server Component
 import { Logo } from "../../components/Logo";
+import { getStorefrontSettings } from "@/features/storefront/lib/storefront-settings";
 import { SignInForm } from "./SignInForm";
 import Link from "next/link";
 import { publicSignUpsAllowed } from "../../lib/authFlow";
@@ -15,12 +16,14 @@ export async function SignInPage({ searchParams }: SignInPageProps) {
       ? resolvedSearchParams.from
       : "/dashboard";
 
+  const firmName = (await getStorefrontSettings()).firmName
+
   return (
     <main className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
       <div className="w-full max-w-sm">
-        <div className="flex items-center space-x-1.5">
+        {firmName ? <p className="text-xl font-semibold tracking-tight text-foreground">{firmName} <span className="font-normal text-muted-foreground">staff</span></p> : <div className="flex items-center space-x-1.5">
           <Logo aria-hidden="true" />
-        </div>
+        </div>}
         <h1 className="mt-6 text-lg font-semibold text-foreground dark:text-foreground">
           Sign in to your account
         </h1>

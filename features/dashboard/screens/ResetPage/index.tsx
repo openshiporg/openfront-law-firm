@@ -1,5 +1,6 @@
 // Server Component
 import { Logo } from "../../components/Logo";
+import { getStorefrontSettings } from "@/features/storefront/lib/storefront-settings";
 import { ResetForm } from "./ResetForm";
 import Link from "next/link";
 import { passwordResetEmailAvailable, RESET_EMAIL_UNAVAILABLE } from "../../lib/authFlow";
@@ -17,12 +18,14 @@ export async function ResetPage({ searchParams }: ResetPageProps) {
   const mode = token ? "reset" : "request";
   const emailUnavailable = mode === "request" && !passwordResetEmailAvailable();
 
+  const firmName = (await getStorefrontSettings()).firmName
+
   return (
     <main className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
       <div className="w-full max-w-sm">
-        <div className="flex items-center space-x-1.5">
+        {firmName ? <p className="text-xl font-semibold tracking-tight text-foreground">{firmName} <span className="font-normal text-muted-foreground">staff</span></p> : <div className="flex items-center space-x-1.5">
           <Logo aria-hidden="true" />
-        </div>
+        </div>}
         <h1 className="mt-6 text-lg font-semibold text-foreground dark:text-foreground">
           {mode === "reset" ? "Reset your password" : "Reset password"}
         </h1>

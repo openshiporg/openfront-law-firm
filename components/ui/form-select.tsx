@@ -15,6 +15,12 @@ type Props = {
 /** Family Radix select, including real painted/keyboard-operable 44px options.
  * A visually hidden native select owns FormData and required validation, so a blank
  * choice submits blank (Radix's own bubble select drops value="" options). */
+/** The label of an <option> as one string: mixed text and values join without separators. */
+function optionText(children: ReactNode): string {
+  if (children === null || children === undefined || typeof children === 'boolean') return ''
+  return Array.isArray(children) ? children.map(optionText).join('') : String(children)
+}
+
 export function FormSelect({ children, id, name, value, defaultValue, required, disabled, className, onValueChange, ...aria }: Props) {
   const generated = useId(), root = useRef<HTMLDivElement>(null)
   const options = Children.toArray(children).filter(isValidElement<Option>).filter(option => option.type === 'option').map(option => ({ value: String(option.props.value ?? option.props.children ?? ''), props: option.props }))
@@ -33,7 +39,7 @@ export function FormSelect({ children, id, name, value, defaultValue, required, 
   const triggerId = id ?? generated
   return <div ref={root} className="relative flex min-w-0 items-end gap-2">
     <select name={name} value={selected} onChange={event => update(event.target.value)} required={required} disabled={disabled} aria-hidden="true" tabIndex={-1} className="sr-only" onFocus={() => document.getElementById(triggerId)?.focus()}>
-      {options.map(option => <option key={option.value || NONE} value={option.value} disabled={option.props.disabled}>{String(option.props.children ?? '')}</option>)}
+      {options.map(option => <option key={option.value || NONE} value={option.value} disabled={option.props.disabled}>{optionText(option.props.children)}</option>)}
     </select>
     <Select value={selected || (pickableEmpty ? NONE : '')} onValueChange={update} disabled={disabled}>
       <SelectTrigger id={triggerId} className={cn('min-h-11 min-w-0 flex-1', className)} {...aria}><SelectValue placeholder={empty?.props.children ?? 'Select option'} /></SelectTrigger>
