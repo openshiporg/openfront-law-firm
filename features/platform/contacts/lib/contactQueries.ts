@@ -42,7 +42,8 @@ function searchWhere(query: string, type: ContactType | 'all') {
 export async function getContactList(options: { query: string; status: ContactStatus | 'all'; type: ContactType | 'all'; page: number }): Promise<ContactListResult> {
   const query = options.query.trim().slice(0, 100)
   const base = searchWhere(query, options.type)
-  const statusWhere = (status: ContactStatus | 'all') => ({ AND: status === 'all' ? base : [...base, { status: { equals: status } }] })
+  // "All" is everyone still in use: archived contacts are out of it and have their own tab.
+  const statusWhere = (status: ContactStatus | 'all') => ({ AND: [...base, { status: status === 'all' ? { not: { equals: 'archived' } } : { equals: status } }] })
 
   const countVariables: Record<string, unknown> = { all: statusWhere('all') }
   CONTACT_STATUSES.forEach((status, index) => { countVariables[`s${index}`] = statusWhere(status) })
