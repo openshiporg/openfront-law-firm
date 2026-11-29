@@ -35,15 +35,8 @@ const CHECK_PAGE_SIZE = 10 // literal in ConflictReviewSetup below
 const DETAIL_PAGE_SIZE = 50 // literal in ConflictReviewSetup below
 const matchFields = 'id status matchType matchedContact { id displayName } matchedMatter { id matterNumber title } matchedMatterParty { id } dispositionsCount latestDisposition: dispositions(orderBy: [{ decidedAt: desc }], take: 1) { outcome decidedAt }'
 
-// Pending checks are paged, and each check's terms and candidates carry their full counts
-// with continuation, so absence from one page never reads as "no conflict".
-export async function getConflictReviewSetup(requestedPage = 1) {
-  const countResponse = await keystoneClient<{ conflictChecksCount: number }>(`query ConflictReviewCount { conflictChecksCount(where: { status: { in: [requested, running, review_required] } }) }`)
-  if (!countResponse.success) return countResponse
-  const total = countResponse.data.conflictChecksCount
-  const pageCount = Math.max(1, Math.ceil(total / CHECK_PAGE_SIZE))
-  const page = Math.min(Math.max(Number.isSafeInteger(requestedPage) ? requestedPage : 1, 1), pageCount)
-  const response = await keystoneClient<Pick<ConflictReviewSetup, 'conflictChecks'> & { viewerCanRunConflictChecks: boolean; viewerCanResolveConflicts: boolean }>(`
+function readConflictReviewPage(skip: number) {
+  return keystoneClient<Pick<ConflictReviewSetup, 'conflictChecks'> & { viewerCanRunConflictChecks: boolean; viewerCanResolveConflicts: boolean }>(`
     query ConflictReviewSetup($skip: Int!) {
       viewerCanRunConflictChecks viewerCanResolveConflicts
       conflictChecks(where: { status: { in: [requested, running, review_required] } }, orderBy: [{ createdAt: asc }, { id: asc }], take: 10, skip: $skip) {
@@ -54,7 +47,21 @@ export async function getConflictReviewSetup(requestedPage = 1) {
         matchesCount
       }
     }
-  `, { skip: (page - 1) * CHECK_PAGE_SIZE })
+  `, { skip })
+}
+
+// Pending checks are paged, and each check's terms and candidates carry their full counts
+// with continuation, so absence from one page never reads as "no conflict".
+export async function getConflictReviewSetup(requestedPage = 1) {
+  // The first page needs no count to know where it starts, so it is read beside the count.
+  const firstPage = requestedPage === 1 ? readConflictReviewPage(0) : null
+  firstPage?.catch(() => undefined)
+  const countResponse = await keystoneClient<{ conflictChecksCount: number }>(`query ConflictReviewCount { conflictChecksCount(where: { status: { in: [requested, running, review_required] } }) }`)
+  if (!countResponse.success) return countResponse
+  const total = countResponse.data.conflictChecksCount
+  const pageCount = Math.max(1, Math.ceil(total / CHECK_PAGE_SIZE))
+  const page = Math.min(Math.max(Number.isSafeInteger(requestedPage) ? requestedPage : 1, 1), pageCount)
+  const response = await (firstPage ?? readConflictReviewPage((page - 1) * CHECK_PAGE_SIZE))
   if (!response.success) return response
   return { success: true as const, data: { conflictChecks: response.data.conflictChecks, canRun: response.data.viewerCanRunConflictChecks, canResolve: response.data.viewerCanResolveConflicts, total, page, pageCount } }
 }
