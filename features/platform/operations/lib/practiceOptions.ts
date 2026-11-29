@@ -1,5 +1,5 @@
 export type PracticeOptionKind =
-  | 'member' | 'office' | 'practiceArea' | 'role' | 'contact' | 'matter'
+  | 'member' | 'office' | 'practiceArea' | 'role' | 'contact' | 'clientContact' | 'matter'
   | 'portalAccount' | 'trustAccount' | 'trustLedger' | 'connection'
 
 export type PracticeOption = { value: string; label: string; currencyCode?: string }
@@ -47,6 +47,12 @@ export const practiceOptionDefinitions: Record<PracticeOptionKind, PracticeOptio
   contact: {
     query: `query ContactOptions($where: ContactWhereInput!, $take: Int!, $skip: Int!) { rows: contacts(where: $where, orderBy: [{ lastName: asc }, { id: asc }], take: $take, skip: $skip) { id displayName primaryEmail } }`,
     where: (q) => ({ status: { not: { equals: 'archived' } }, OR: [{ firstName: q }, { lastName: q }, { organizationName: q }, { preferredName: q }, { primaryEmail: q }] }),
+    map: (row) => ({ value: text(row, 'id'), label: `${text(row, 'displayName')}${text(row, 'primaryEmail') ? ` · ${text(row, 'primaryEmail')}` : ''}` }),
+  },
+  // People the firm acts for or may act for: never the other side of a matter.
+  clientContact: {
+    query: `query ClientContactOptions($where: ContactWhereInput!, $take: Int!, $skip: Int!) { rows: contacts(where: $where, orderBy: [{ lastName: asc }, { id: asc }], take: $take, skip: $skip) { id displayName primaryEmail } }`,
+    where: (q) => ({ status: { notIn: ['archived', 'opposing'] }, OR: [{ firstName: q }, { lastName: q }, { organizationName: q }, { preferredName: q }, { primaryEmail: q }] }),
     map: (row) => ({ value: text(row, 'id'), label: `${text(row, 'displayName')}${text(row, 'primaryEmail') ? ` · ${text(row, 'primaryEmail')}` : ''}` }),
   },
   matter: {

@@ -113,7 +113,7 @@ export function PortalManagementPanel({
             label="Contact"
             emptyLabel="Select…"
             required
-            kind="contact"
+            kind="clientContact"
             options={contacts.map((option) => ({ value: option.id, label: `${option.title} · ${option.subtitle}` }))}
             onOptionChange={(option) => setInviteEmail(option?.label.match(/[^\s·]+@[^\s·]+/)?.[0] ?? '')}
           />

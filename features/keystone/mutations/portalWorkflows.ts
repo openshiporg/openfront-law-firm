@@ -53,8 +53,9 @@ export async function invitePortalAccount(
   return runSerializableTransaction(prisma, async (tx: any) => {
     await assertCurrentCommandActor(tx, context, "canManagePortal");
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`portal-invite:${firmId}:${email}`}))`;
-    const contact = await tx.contact.findFirst({ where: { id: args.contactId, firmId }, select: { id: true } });
+    const contact = await tx.contact.findFirst({ where: { id: args.contactId, firmId }, select: { id: true, status: true } });
     if (!contact) throw new Error("Portal contact was not found in the active firm.");
+    if (contact.status === "opposing" || contact.status === "archived") throw new Error("This contact is an opposing party or archived, so it cannot be invited to the client portal.");
     const existing = await tx.portalAccount.findFirst({ where: { firmId, email } });
     if (existing && existing.contactId !== contact.id) {
       throw new Error("Portal email is already assigned to another contact in this firm.");

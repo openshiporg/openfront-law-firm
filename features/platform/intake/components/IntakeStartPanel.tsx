@@ -40,7 +40,7 @@ export function IntakeStartPanel({ setup }: { setup: IntakeSetup }) {
           </fieldset>
 
           <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {contactType === 'existing' ? <SearchableOptionSelect id="contactId" label="Contact (a returning client keeps one record)" name="contactId" emptyLabel="Choose a contact" kind="contact" options={[]} required /> : <>
+            {contactType === 'existing' ? <SearchableOptionSelect id="contactId" label="Contact (a returning client keeps one record)" name="contactId" emptyLabel="Choose a contact" kind="clientContact" options={[]} required /> : <>
               {contactType === 'person' ? <><Field id="firstName" label="First name" required /><Field id="lastName" label="Last name" required /></> : <Field id="organizationName" label="Organization name" required />}
               <Field id="email" label="Email" type="email" />
               <Field id="phone" label="Phone" type="tel" />

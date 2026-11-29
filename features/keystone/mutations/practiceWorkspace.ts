@@ -264,7 +264,8 @@ export const practiceWorkspaceSources: Record<string, Source[]> = {
     },
     {
       key: "eligible-contacts", title: "Eligible contacts", description: "Current contacts available for a portal invitation.",
-      model: "Contact", permissions: ["canReadPeople", "canManagePortal"], where: { status: { not: { equals: "archived" } } }, orderBy: { updatedAt: "desc" },
+      // The other side of a matter is never offered a login to the client portal.
+      model: "Contact", permissions: ["canReadPeople", "canManagePortal"], where: { status: { notIn: ["archived", "opposing"] } }, orderBy: { updatedAt: "desc" },
       query: "id displayName contactType status primaryEmail updatedAt", kind: "Contact",
       map: (record) => ({ id: record.id, title: record.displayName, subtitle: record.primaryEmail || "No primary email", status: record.status, at: iso(record.updatedAt) }),
     },
