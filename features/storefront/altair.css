@@ -552,7 +552,8 @@ html:has(.sf-mobile-menu[open]) { overflow: hidden; }
 .alt-slots__daybtn b { font-weight: 600; color: var(--alt-ivory); white-space: nowrap; }
 @media (hover: hover) { .alt-slots__daybtn:hover { border-color: var(--alt-ivory-2); } }
 .alt-slots__daybtn[aria-pressed="true"] { border-color: var(--alt-brass); background: var(--alt-ink-2); color: var(--alt-brass-2); }
-@media (min-width: 40rem) { .alt-slots__times { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } }
+/* As many time buttons per row as fit at a width that shows the whole label ("10:30 AM"). */
+@media (min-width: 40rem) { .alt-slots__times { grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr)) !important; } }
 .alt-slots__times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
 .alt-slots__times .sf-seg .sf-pill { width: 100%; padding-inline: 0.25rem; font-size: 0.9375rem; font-weight: 500; letter-spacing: 0.06em; border-color: var(--alt-ivory-2); }
 @media (max-width: 22rem) { .alt-slots__day { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; } .alt-slots__times .sf-seg .sf-pill { font-size: 0.8125rem; letter-spacing: 0; } }
