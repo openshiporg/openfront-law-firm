@@ -127,7 +127,7 @@ export function LocalTimerClient({ scopeKey }: { scopeKey: string }) {
         <SearchableOptionSelect id="timer-matter" name="matterId" label="Matter" emptyLabel="Search for the matter" required kind="matter" options={[]} value={matterId} onValueChange={setMatterId} />
         <label htmlFor="timer-description" className={labelClass}>Work description<input id="timer-description" name="description" required minLength={3} maxLength={2000} value={description} onChange={event => setDescription(event.target.value)} className={fieldClass} /></label>
         <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
-          <label className="flex min-h-10 items-center gap-2 text-sm"><input type="checkbox" name="isBillable" checked={isBillable} onChange={event => setIsBillable(event.target.checked)} className="size-4 accent-foreground" />Billable</label>
+          <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="isBillable" checked={isBillable} onChange={event => setIsBillable(event.target.checked)} className="size-5 accent-foreground" />Billable</label>
           <div className="flex items-center gap-3">
             {running ? <span className="text-xs text-muted-foreground">Pause to save</span> : null}
             <div className={trackClass}><button type="submit" className={pillPrimaryClass} disabled={saving || running || elapsed < 1_000 || !draft.firstStartedAt}><Save className="size-4" aria-hidden="true" />{saving ? 'Saving…' : 'Save time'}</button></div>

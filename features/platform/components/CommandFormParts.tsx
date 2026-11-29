@@ -68,5 +68,5 @@ export function ChoiceTrack({ name, label, defaultValue, options, className }: {
 }
 
 export function CheckField({ name, label, defaultChecked }: { name: string; label: string; defaultChecked?: boolean }) {
-  return <label className="flex min-h-10 items-center gap-2 text-sm text-foreground"><input type="checkbox" name={name} defaultChecked={defaultChecked} className="size-4 accent-foreground" />{label}</label>
+  return <label className="flex min-h-10 items-center gap-2 text-sm text-foreground"><input type="checkbox" name={name} defaultChecked={defaultChecked} className="size-5 accent-foreground" />{label}</label>
 }

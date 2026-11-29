@@ -102,7 +102,7 @@ function CreateForm({ kind, timeZone, matter }: { kind: CreateKind; timeZone: st
           <Field id="time-hours" name="hours" label="Hours" inputMode="decimal" defaultValue="0" />
           <Field id="time-minutes" name="minutes" label="Minutes" inputMode="decimal" defaultValue="0" />
         </div>
-        <label className="flex min-h-10 items-center gap-2 self-end text-sm"><input type="checkbox" name="isBillable" defaultChecked className="size-4 accent-foreground" />Billable</label>
+        <label className="flex min-h-11 items-center gap-2 self-end text-sm"><input type="checkbox" name="isBillable" defaultChecked className="size-5 accent-foreground" />Billable</label>
       </> : null}
       {kind === 'party' ? <>
         <div className="sm:col-span-2"><SearchableOptionSelect id="party-contact" name="contactId" label="Contact" emptyLabel="Choose a contact" required kind="contact" options={[]} /></div>
@@ -119,7 +119,7 @@ function CreateForm({ kind, timeZone, matter }: { kind: CreateKind; timeZone: st
           <Field id="expense-amount" name="amount" label="Amount" required inputMode="decimal" />
           <Field id="expense-currency" name="currencyCode" label="Currency" required defaultValue="USD" maxLength={3} />
         </div>
-        <label className="flex min-h-10 items-center gap-2 self-end text-sm"><input type="checkbox" name="isBillable" defaultChecked className="size-4 accent-foreground" />Billable</label>
+        <label className="flex min-h-11 items-center gap-2 self-end text-sm"><input type="checkbox" name="isBillable" defaultChecked className="size-5 accent-foreground" />Billable</label>
       </> : null}
       <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
         {state.message ? <p role={state.ok ? 'status' : 'alert'} className={cn('min-w-0 text-sm [overflow-wrap:anywhere]', state.ok ? 'text-foreground' : 'text-destructive')}>{state.message}{state.href ? <> <Link href={state.href} className="font-semibold underline underline-offset-4">Open</Link></> : null}</p> : <span />}

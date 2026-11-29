@@ -29,7 +29,7 @@ export function DocumentVersionPanel({ documentId, storage, currentVersionId, ve
           <label className={labelClass}>Upload a new version<input type="file" name="file" required className={cn(fieldClass, 'py-1.5 file:mr-3 file:rounded-[4px] file:border-0 file:bg-muted file:px-3 file:py-1 file:text-sm')} /></label>
           <label className={labelClass}>Notes<input name="notes" maxLength={2000} className={fieldClass} /></label>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="makeCurrent" defaultChecked className="size-4 accent-foreground" />Make current</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="makeCurrent" defaultChecked className="size-5 accent-foreground" />Make current</label>
             <Track><button type="submit" disabled={pending} className={pillPrimaryClass}><Upload className="size-3.5" aria-hidden="true" />{pending ? 'Uploading…' : 'Upload'}</button></Track>
           </div>
           {state.message ? <p role={state.ok ? 'status' : 'alert'} className={cn('text-sm', state.ok ? 'text-foreground' : 'text-destructive')}>{state.message}</p> : null}

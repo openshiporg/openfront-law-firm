@@ -169,7 +169,7 @@ export function BrandingSettingsClient({ setup, publication = 'unpublished' }: {
         </div>
       </div>
 
-      <div className="mt-6 flex min-w-0 flex-wrap items-center justify-between gap-3 pb-24 md:pb-0">
+      <div className="mt-6 flex min-w-0 flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1 text-sm">
           {state.message ? (
             <p role="alert" className="text-destructive">{state.message}</p>

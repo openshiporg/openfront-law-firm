@@ -5,9 +5,8 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 /**
- * Store Settings save control. Below md it is pinned to the bottom of the
- * viewport (clear of the floating assistant button and the home indicator);
- * from md up it renders inline where the page places it.
+ * Store Settings save control, in the page where the form ends, at every width.
+ * It is never pinned over the form: a pinned bar covered the field behind it on a phone.
  * Pass `button` to use the repo's own raised-pill save button (e.g. a form submit Pill).
  */
 export function StoreSettingsSaveBar({
@@ -32,15 +31,9 @@ export function StoreSettingsSaveBar({
   )
 
   return (
-    <>
-      <div className={cn('hidden md:flex md:items-center md:gap-3', className)}>
-        {status ? <span className="text-xs text-muted-foreground">{status}</span> : null}
-        {control}
-      </div>
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-end gap-3 border-t border-border bg-background/95 py-3 pl-4 pr-[4.5rem] pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur supports-[backdrop-filter]:bg-background/80 md:hidden">
-        {status ? <span className="mr-auto truncate text-xs text-muted-foreground">{status}</span> : null}
-        {control}
-      </div>
-    </>
+    <div className={cn('flex items-center gap-3', className)}>
+      {status ? <span className="text-xs text-muted-foreground">{status}</span> : null}
+      {control}
+    </div>
   )
 }

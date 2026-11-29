@@ -8,6 +8,8 @@
  * Scoped to `.storefront`; popover content (portalled) uses the `.alt-pop` classes. */
 
 .storefront {
+  /* One look by design: the public site is always the dark Altair theme, so native controls follow it. */
+  color-scheme: dark;
   --alt-ink: #0f1714;
   --alt-ink-2: #141e1a;
   --alt-ink-3: #1b2722;
@@ -285,6 +287,9 @@ html:has(.sf-mobile-menu[open]) { overflow: hidden; }
   text-decoration-color: rgb(205 174 120 / 0.5);
 }
 .sf-link:hover { text-decoration-color: var(--alt-brass-2); }
+/* A text link's tap area is 44px tall; block padding on an inline link does not move the lines around it. */
+.sf-link:not(.inline-block):not(.inline-flex) { padding-block: 0.875rem; }
+.sf-card__foot .sf-link, .sf-field-label .sf-link { padding-block: 0; }
 
 /* ---------------------------------------------------------------- *
  * Page structure
@@ -649,10 +654,16 @@ a.sf-row:hover .sf-row__title { color: var(--alt-brass-2); }
 .sf-field:hover { border-color: var(--alt-ivory-2); }
 .storefront .sf-field:focus-visible { outline: none; border-color: var(--alt-brass-2); box-shadow: 0 0 0 3px rgb(185 150 91 / 0.3); }
 textarea.sf-field { padding-block: 0.75rem; min-height: 6.5rem; resize: vertical; }
-.sf-field--mono { font-family: var(--font-mono); font-size: 0.875rem; }
+.sf-field--mono { font-family: var(--font-mono); font-size: 1rem; }
 .sf-check { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.875rem 1rem; border: 1px solid var(--alt-hair); background: var(--alt-ink-2); font-size: 1rem; line-height: 1.5; cursor: pointer; }
 .sf-check:has(input:checked) { border-color: var(--alt-brass); }
-.sf-check input { width: 1.25rem; height: 1.25rem; margin-top: 0.15rem; flex: 0 0 auto; accent-color: var(--alt-brass); }
+/* The whole row is the checkbox: the input covers it, and the box is drawn beside the words. */
+.sf-check { position: relative; }
+.sf-check input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sf-check > span { display: flex; align-items: flex-start; gap: 0.75rem; }
+.sf-check > span::before { content: ""; flex: 0 0 auto; width: 1.25rem; height: 1.25rem; margin-top: 0.15rem; border: 1px solid var(--alt-ivory-2); background: transparent; }
+.sf-check input:checked + span::before { border-color: var(--alt-brass); background: var(--alt-brass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%230f1714' stroke-width='2.5'%3E%3Cpath d='M4.5 10.5l3.5 3.5 7.5-8'/%3E%3C/svg%3E") center / 100% no-repeat; }
+.sf-check input:focus-visible + span::before { outline: 2px solid var(--alt-brass-2); outline-offset: 2px; }
 .sf-error { margin: 0; font: 600 0.9375rem/1.45 var(--alt-sans); color: var(--color-destructive); }
 .sf-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; }
 .sf-slots { display: grid; gap: 1rem; }

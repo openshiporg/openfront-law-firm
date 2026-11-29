@@ -285,11 +285,12 @@ export async function BookingPage({ searchParams }: { searchParams: Promise<{ se
       <div className="grid gap-8">
         <header className="grid gap-3">
           <h1 className="sf-title">Request a consultation</h1>
-          <p className="sf-lede">{service.name}</p>
+          <p className="sf-lede">{service.name}<span className="sf-num lg:hidden"> · {service.consultationMinutes} minutes · {feeLabel(service)}</span></p>
         </header>
         <ConsultationBookingForm service={service} slots={slots} requestKey={randomUUID()} timezone={availability.data.timezone} notice={notice} acknowledgmentVersion={acknowledgmentVersion} initialStartsAt={at} />
       </div>
-      <aside className="sf-split__aside order-first lg:order-none">
+      {/* On a phone the length and fee sit in the line under the title, so the form starts sooner. */}
+      <aside className="sf-split__aside hidden lg:block">
         <div className="sf-card"><div className="sf-card__body grid gap-4">
           <p className="sf-h3">{service.name}</p>
           <dl className="sf-facts">
