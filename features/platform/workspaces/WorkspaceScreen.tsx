@@ -24,7 +24,6 @@ import { GovernanceManagementPanel } from '@/features/platform/governance/compon
 import { TrustSetupPanel } from '@/features/platform/accounting/components/TrustSetupPanel'
 import { InvoiceMetadataRegister } from '@/features/platform/billing/components/InvoiceMetadataRegister'
 import { IntakeOperationsPanel } from '@/features/platform/intake/components/IntakeOperationsPanel'
-import { ConflictCheckRegisterPreview } from '@/features/platform/intake/components/ConflictCheckRegisterPreview'
 import { PracticeReportsPanel } from '@/features/platform/reports/components/PracticeReportsPanel'
 import { WorkspaceRegisterView } from '@/features/platform/components/WorkspaceRegisterView'
 import { getFirmTimeZone } from '@/features/platform/lib/firmTimeZone'
@@ -160,7 +159,8 @@ export async function WorkspaceScreen({ category, intakePage, conflictPage, invo
           <SectionJumps sections={[
             ...(panelFirst ? [{ key: 'actions', title: deckTitle(category) }] : []),
             ...(category === 'billing' && invoiceMetadataRegister ? [{ key: 'invoice-metadata-register', title: 'Invoices' }] : []),
-            ...response.data.sections.map((section) => ({ key: section.key, title: portalSectionCopy[section.key] && category === 'portal' ? portalSectionCopy[section.key].title : section.title, total: section.total })),
+            // Intake lists each pending conflict check once, in the review panel where it is worked.
+            ...response.data.sections.map((section) => ({ key: category === 'intake' && section.key === 'conflicts' ? 'conflict-review' : section.key, title: portalSectionCopy[section.key] && category === 'portal' ? portalSectionCopy[section.key].title : category === 'intake' && section.key === 'conflicts' ? 'Conflict review' : section.title, total: section.total })),
             ...(!panelFirst && commandPanels.length ? [{ key: 'actions', title: deckTitle(category) }] : []),
           ]} />
           {panelFirst ? <CommandDeck title={deckTitle(category)} panels={commandPanels} /> : null}
@@ -192,16 +192,8 @@ export async function WorkspaceScreen({ category, intakePage, conflictPage, invo
                       ? describePortalContactPreview(section.items.length, section.total)
                       : null
               return (
-                <div id={section.key} key={section.key} className="scroll-mt-20">
-                  {category === 'intake' && section.key === 'conflicts' ? (
-                    <ConflictCheckRegisterPreview
-                      rows={section.items.map((item) => ({ title: item.title, subtitle: item.subtitle, status: item.status, createdAt: item.at }))}
-                      timeZone={timeZone}
-                      total={section.total}
-                      pagination={section.pagination}
-                      paginationHrefs={getConflictCheckPageHrefs(section, activeIntakePage)}
-                    />
-                  ) : (
+                <div id={section.key} key={section.key} className={category === 'intake' && section.key === 'conflicts' ? 'hidden' : 'scroll-mt-20'}>
+                  {category === 'intake' && section.key === 'conflicts' ? null : (
                     <QueuePanel
                       title={sectionTitle}
                       count={section.total}
@@ -281,16 +273,6 @@ function getIntakePageHrefs(section: PracticeWorkspaceSection, conflictPage: num
   const pagination = section.pagination
   if (!pagination) return undefined
   const href = (page: number) => `/dashboard/platform/intake?intakePage=${page}&conflictPage=${conflictPage}#pipeline`
-  return {
-    previous: pagination.hasPrevious ? href(pagination.page - 1) : null,
-    next: pagination.hasNext ? href(pagination.page + 1) : null,
-  }
-}
-
-function getConflictCheckPageHrefs(section: PracticeWorkspaceSection, intakePage: number) {
-  const pagination = section.pagination
-  if (!pagination) return { previous: null, next: null }
-  const href = (page: number) => `/dashboard/platform/intake?intakePage=${intakePage}&conflictPage=${page}#conflicts`
   return {
     previous: pagination.hasPrevious ? href(pagination.page - 1) : null,
     next: pagination.hasNext ? href(pagination.page + 1) : null,

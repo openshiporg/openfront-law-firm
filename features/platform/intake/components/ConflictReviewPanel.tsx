@@ -102,7 +102,7 @@ function ConflictCheck({ check, setup, timeZone, startOpen }: { check: ConflictR
       else setDetailError(result.error)
     })
   }
-  const heading = check.intake ? `${check.intake.intakeNumber} · ${check.intake.title}` : check.matter ? `${check.matter.matterNumber} · ${check.matter.title}` : check.checkNumber
+  const heading = check.intake ? `${check.intake.primaryContact?.displayName ? `${check.intake.primaryContact.displayName} · ` : ''}${check.intake.intakeNumber} · ${check.intake.title}` : check.matter ? `${check.matter.matterNumber} · ${check.matter.title}` : check.checkNumber
   return (
     <article id={`conflict-${check.id}`} className="min-w-0 scroll-mt-20 overflow-hidden rounded-[6px] border border-border bg-card">
       <h3 className="m-0">

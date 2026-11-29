@@ -231,7 +231,7 @@ function mapConflictCheck(record: ConflictCheckRecord, ordinal: number): Practic
       : record.matter ? 'Matter conflict check' : 'Awaiting conflict review',
     status: record.status ?? 'unknown',
     at: toIso(record.createdAt),
-    href: '/dashboard/platform/intake#conflicts',
+    href: '/dashboard/platform/intake#conflict-review',
     canAct: false,
   }
 }

@@ -14,7 +14,7 @@ export type ConflictReviewSetup = {
   pageCount: number
   conflictChecks: Array<{
     id: string; checkNumber: string; status: string
-    intake?: { intakeNumber: string; title: string } | null
+    intake?: { intakeNumber: string; title: string; primaryContact?: { displayName: string } | null } | null
     matter?: { matterNumber: string; title: string } | null
     terms: ConflictTerm[]
     termsCount: number
@@ -47,7 +47,7 @@ export async function getConflictReviewSetup(requestedPage = 1) {
     query ConflictReviewSetup($skip: Int!) {
       viewerCanRunConflictChecks viewerCanResolveConflicts
       conflictChecks(where: { status: { in: [requested, running, review_required] } }, orderBy: [{ createdAt: asc }, { id: asc }], take: 10, skip: $skip) {
-        id checkNumber status intake { intakeNumber title } matter { matterNumber title }
+        id checkNumber status intake { intakeNumber title primaryContact { displayName } } matter { matterNumber title }
         terms(orderBy: [{ createdAt: asc }, { id: asc }], take: 50) { id term termType }
         termsCount
         matches(orderBy: [{ createdAt: asc }, { id: asc }], take: 50) { id status matchType matchedContact { id displayName } matchedMatter { id matterNumber title } matchedMatterParty { id } dispositionsCount latestDisposition: dispositions(orderBy: [{ decidedAt: desc }], take: 1) { outcome decidedAt } }
