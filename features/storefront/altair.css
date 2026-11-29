@@ -251,6 +251,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* A closed menu has no boxes at all, so its links are never counted or reached while it is shut. */
+.sf-mobile-menu:not([open]) > .sf-mobile-menu__sheet { display: none; }
 html:has(.sf-mobile-menu[open]) { overflow: hidden; }
 @media (min-width: 90rem) { html:has(.sf-mobile-menu[open]) { overflow: visible; } }
 .sf-mobile-menu__list { display: grid; margin: 0; padding: 0; list-style: none; }
@@ -288,7 +290,7 @@ html:has(.sf-mobile-menu[open]) { overflow: hidden; }
 }
 .sf-link:hover { text-decoration-color: var(--alt-brass-2); }
 /* A text link's tap area is 44px tall; block padding on an inline link does not move the lines around it. */
-.sf-link:not(.inline-block):not(.inline-flex) { padding-block: 0.875rem; }
+.sf-link:not(.inline-flex) { padding-block: 0.875rem; }
 .sf-card__foot .sf-link, .sf-field-label .sf-link { padding-block: 0; }
 
 /* ---------------------------------------------------------------- *

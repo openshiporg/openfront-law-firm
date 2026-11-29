@@ -20,7 +20,7 @@ import { ActionResult, useRefreshOnSuccess } from './ContactForms'
 import { useKeptForm } from '../../components/useKeptForm'
 
 function Check({ name, label, defaultChecked }: { name: string; label: string; defaultChecked: boolean }) {
-  return <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name={name} defaultChecked={defaultChecked} className="size-5 accent-foreground" />{label}</label>
+  return <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name={name} defaultChecked={defaultChecked} className="relative size-5 accent-foreground after:absolute after:-inset-3 after:content-['']" />{label}</label>
 }
 
 function AddressForm({ contactId, address, onDone }: { contactId: string; address?: ContactAddressRow; onDone: () => void }) {

@@ -54,7 +54,7 @@ export function PortalPolicyForm({ revision }: { revision: number }) {
       <fieldset className="min-w-0">
         <legend className="mb-2 text-xs font-medium text-muted-foreground">Matters that can be shared</legend>
         <div className="flex flex-wrap gap-2">
-          {[['open', 'Open'], ['on_hold', 'On hold'], ['closing', 'Closing'], ['proposed', 'Proposed (preview)'], ['pending_conflict', 'Pending conflict check (preview)'], ['closed', 'Closed (preview)'], ['declined', 'Declined (preview)']].map(([value, label]) => <label key={value} className={chipClass}><input type="checkbox" name="statuses" value={value} defaultChecked={value === 'open'} className="size-5 accent-foreground" />{label}</label>)}
+          {[['open', 'Open'], ['on_hold', 'On hold'], ['closing', 'Closing'], ['proposed', 'Proposed (preview)'], ['pending_conflict', 'Pending conflict check (preview)'], ['closed', 'Closed (preview)'], ['declined', 'Declined (preview)']].map(([value, label]) => <label key={value} className={chipClass}><input type="checkbox" name="statuses" value={value} defaultChecked={value === 'open'} className="relative size-5 accent-foreground after:absolute after:-inset-3 after:content-['']" />{label}</label>)}
         </div>
       </fieldset>
       <label className={labelClass}>Reason for change<textarea className={textareaClass} required name="reason" minLength={5} maxLength={2000} /></label>
@@ -85,7 +85,7 @@ export function PortalGrantForm({ operation, intentKey, policyRevision, expected
     {operation === 'grant' ? <fieldset className="min-w-0">
       <legend className="mb-2 text-xs font-medium text-muted-foreground">What the client can see</legend>
       <div className="flex flex-wrap gap-2">
-        {[['documents','Documents'],['uploads','Upload documents'],['invoices','Invoices'],['messages','Messages']].map(([name,label]) => <label key={name} className={chipClass}><input name={name} type="checkbox" className="size-5 accent-foreground" />{label}</label>)}
+        {[['documents','Documents'],['uploads','Upload documents'],['invoices','Invoices'],['messages','Messages']].map(([name,label]) => <label key={name} className={chipClass}><input name={name} type="checkbox" className="relative size-5 accent-foreground after:absolute after:-inset-3 after:content-['']" />{label}</label>)}
       </div>
     </fieldset> : null}
     <label className={labelClass}>Reason<textarea className={textareaClass} name="reason" required minLength={5} maxLength={2000} /></label>

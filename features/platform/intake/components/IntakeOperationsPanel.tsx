@@ -8,8 +8,15 @@ import { ConflictReviewPanel } from './ConflictReviewPanel'
 import { getOpenIntakeParties } from '@/features/platform/parties/partyActions'
 import { IntakePartiesPanel } from '@/features/platform/parties/PartyPanels'
 
-export async function IntakeOperationsPanel({ reviewPage = 1, decisionPage = 1, pageHref, decisionPageHref }: { reviewPage?: number; decisionPage?: number; pageHref?: (page: number) => string; decisionPageHref?: (page: number) => string }) {
-  const [response, conflicts, timeZone, intakeParties] = await Promise.all([getIntakeSetup(decisionPage), getConflictReviewSetup(reviewPage), getFirmTimeZone(), getOpenIntakeParties()])
+/** Starts the panel's reads. The page calls this before its own read, so the two run side by side, not one after the other. */
+export function loadIntakeOperations(reviewPage = 1, decisionPage = 1) {
+  const loading = Promise.all([getIntakeSetup(decisionPage), getConflictReviewSetup(reviewPage), getFirmTimeZone(), getOpenIntakeParties()])
+  loading.catch(() => undefined)
+  return loading
+}
+
+export async function IntakeOperationsPanel({ reviewPage = 1, decisionPage = 1, pageHref, decisionPageHref, loading }: { reviewPage?: number; decisionPage?: number; pageHref?: (page: number) => string; decisionPageHref?: (page: number) => string; loading?: ReturnType<typeof loadIntakeOperations> }) {
+  const [response, conflicts, timeZone, intakeParties] = await (loading ?? loadIntakeOperations(reviewPage, decisionPage))
   const reviewHrefs = conflicts.success && pageHref ? {
     previous: conflicts.data.page > 1 ? pageHref(conflicts.data.page - 1) : null,
     next: conflicts.data.page < conflicts.data.pageCount ? pageHref(conflicts.data.page + 1) : null,

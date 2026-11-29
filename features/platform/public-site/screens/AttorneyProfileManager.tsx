@@ -35,7 +35,7 @@ function ProfileForm({ profile, areas, onDone }: { profile?: AttorneyProfileRow;
         <label className={labelClass}>Portrait (square or 4:5 works best)<input name="photo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" className={fieldClass} /></label>
         {profile?.photoUrl ? <div className="flex items-center gap-3 text-sm">
           {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed storage URL */}
-          <img src={profile.photoUrl} alt="" className="size-12 rounded-[2px] border border-border object-cover" /><label className="flex items-center gap-2"><input type="checkbox" name="removePhoto" className="size-5 accent-foreground" />Remove portrait</label></div> : null}
+          <img src={profile.photoUrl} alt="" className="size-12 rounded-[2px] border border-border object-cover" /><label className="flex items-center gap-2"><input type="checkbox" name="removePhoto" className="relative size-5 accent-foreground after:absolute after:-inset-3 after:content-['']" />Remove portrait</label></div> : null}
       </div>
       {areas.length ? <fieldset className="grid gap-1.5 sm:col-span-2">
         <legend className="mb-1.5 text-xs font-medium text-muted-foreground">Practice areas</legend>
@@ -43,7 +43,7 @@ function ProfileForm({ profile, areas, onDone }: { profile?: AttorneyProfileRow;
           {areas.map((area) => <label key={area.id} className="relative"><input type="checkbox" name="practiceAreaIds" value={area.id} defaultChecked={selected.has(area.id)} className="peer sr-only" /><span className="inline-flex h-8 cursor-pointer items-center rounded-[4px] border border-input px-2.5 text-sm text-muted-foreground peer-checked:border-[var(--lf-rust)] peer-checked:bg-[var(--lf-manila)] peer-checked:text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--lf-rust)]/40">{area.name}</span></label>)}
         </div>
       </fieldset> : null}
-      <label className="flex min-h-10 items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="isPublic" defaultChecked={profile?.isPublic ?? false} className="size-5 accent-foreground" />Show on public site</label>
+      <label className="flex min-h-10 items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="isPublic" defaultChecked={profile?.isPublic ?? false} className="relative size-5 accent-foreground after:absolute after:-inset-3 after:content-['']" />Show on public site</label>
       <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
         {state.message ? <p role={state.ok ? 'status' : 'alert'} className={cn('text-sm', state.ok ? 'text-foreground' : 'text-destructive')}>{state.message}</p> : <span />}
         <Track><button type="submit" disabled={pending} className={pillPrimaryClass}>{pending ? 'Saving…' : profile ? 'Save profile' : 'Add profile'}</button></Track>

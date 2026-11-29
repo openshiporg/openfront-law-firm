@@ -23,7 +23,7 @@ import { BillingRefundsPanel } from '@/features/platform/billing/components/Bill
 import { GovernanceManagementPanel } from '@/features/platform/governance/components/GovernanceManagementPanel'
 import { TrustSetupPanel } from '@/features/platform/accounting/components/TrustSetupPanel'
 import { InvoiceMetadataRegister } from '@/features/platform/billing/components/InvoiceMetadataRegister'
-import { IntakeOperationsPanel } from '@/features/platform/intake/components/IntakeOperationsPanel'
+import { IntakeOperationsPanel, loadIntakeOperations } from '@/features/platform/intake/components/IntakeOperationsPanel'
 import { PracticeReportsPanel } from '@/features/platform/reports/components/PracticeReportsPanel'
 import { WorkspaceRegisterView } from '@/features/platform/components/WorkspaceRegisterView'
 import { getFirmTimeZone } from '@/features/platform/lib/firmTimeZone'
@@ -53,6 +53,8 @@ const portalSectionCopy: Record<string, { title: string; description: string }> 
 
 export async function WorkspaceScreen({ category, intakePage, conflictPage, invoicePage, paymentPage, relationshipPage, auditPage, reportDeadlinePage, portalParams, register, conflictReviewPage, decisionPage }: { category: WorkspaceCategory; conflictReviewPage?: number; decisionPage?: number; intakePage?: number; conflictPage?: number; invoicePage?: number; paymentPage?: number; relationshipPage?: number; auditPage?: number; reportDeadlinePage?: number; portalParams?: PortalDirectoryParams; register?: RegisterParams | null }) {
   const definition = workspaceDefinitions[category]
+  // The intake desk's own reads start now and run beside the page's read.
+  const intakeLoading = category === 'intake' && !register ? loadIntakeOperations(conflictReviewPage, decisionPage) : undefined
   const [response, timeZone] = await Promise.all([
     getPracticeWorkspace(category, { intake: intakePage, conflicts: conflictPage, invoices: invoicePage, payments: paymentPage, relationships: relationshipPage }),
     getFirmTimeZone(),
@@ -91,7 +93,7 @@ export async function WorkspaceScreen({ category, intakePage, conflictPage, invo
 
   const sectionItems = (key: string) => (response.success ? response.data.sections.find((section) => section.key === key)?.items ?? [] : [])
   const commandPanels: CommandDeckPanel[] = !response.success ? [] : [
-    ...(category === 'intake' ? [{ key: 'intake-desk', label: 'Intake and conflicts', content: <IntakeOperationsPanel reviewPage={conflictReviewPage} decisionPage={decisionPage} pageHref={(page) => `/dashboard/platform/intake?intakePage=${activeIntakePage}&conflictPage=${activeConflictPage}&reviewPage=${page}&decisionPage=${decisionPage ?? 1}#conflict-review`} decisionPageHref={(page) => `/dashboard/platform/intake?intakePage=${activeIntakePage}&conflictPage=${activeConflictPage}&reviewPage=${conflictReviewPage ?? 1}&decisionPage=${page}#intake-conversion`} /> }] : []),
+    ...(category === 'intake' ? [{ key: 'intake-desk', label: 'Intake and conflicts', content: <IntakeOperationsPanel loading={intakeLoading} reviewPage={conflictReviewPage} decisionPage={decisionPage} pageHref={(page) => `/dashboard/platform/intake?intakePage=${activeIntakePage}&conflictPage=${activeConflictPage}&reviewPage=${page}&decisionPage=${decisionPage ?? 1}#conflict-review`} decisionPageHref={(page) => `/dashboard/platform/intake?intakePage=${activeIntakePage}&conflictPage=${activeConflictPage}&reviewPage=${conflictReviewPage ?? 1}&decisionPage=${page}#intake-conversion`} /> }] : []),
     ...(category === 'billing' ? [
       { key: 'draft-invoice', label: 'Draft invoice', content: <BillingOperationsPanel /> },
       { key: 'record-payment', label: 'Record payment', content: <BillingPaymentPanel /> },
