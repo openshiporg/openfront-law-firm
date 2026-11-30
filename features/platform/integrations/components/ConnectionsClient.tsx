@@ -44,19 +44,23 @@ function AddForm({ categories, onDone }: { categories: Array<[string, string]>; 
 
 export function ConnectionsClient({ connections, categories }: { connections: ConnectionRow[] | null; categories: Array<[string, string]> }) {
   const [open, setOpen] = useState(false)
+  const [showRevoked, setShowRevoked] = useState(false)
   const close = () => setOpen(false)
   const categoryLabel = new Map(categories)
+  // A revoked connection is kept as a record but is no longer part of the firm's setup.
+  const revokedCount = connections?.filter((connection) => connection.status === 'revoked').length ?? 0
+  const shown = connections?.filter((connection) => showRevoked || connection.status !== 'revoked') ?? null
   return (
     <Panel
       id="connections"
-      title={<h2 className="flex items-baseline gap-2 text-sm font-semibold">Connections{connections ? <span className="font-mono text-xs font-normal text-muted-foreground">{connections.length}</span> : null}</h2>}
+      title={<h2 className="flex items-baseline gap-2 text-sm font-semibold">Connections{shown ? <span className="font-mono text-xs font-normal text-muted-foreground">{shown.length}</span> : null}</h2>}
       actions={connections ? <Track><button type="button" onClick={() => setOpen(!open)} aria-pressed={open} className={trackItemClass(open)}><Plus className="size-3.5" aria-hidden="true" />Add connection</button></Track> : null}
       bodyClassName="p-0"
     >
       {open ? <div className="border-b border-border p-4"><AddForm categories={categories} onDone={close} /></div> : null}
-      {!connections ? <div className="p-4"><Notice>Connections need integration permission.</Notice></div> : connections.length ? (
+      {!shown ? <div className="p-4"><Notice>Connections need integration permission.</Notice></div> : shown.length ? (
         <ul className="divide-y divide-border">
-          {connections.map((connection) => (
+          {shown.map((connection) => (
             <li key={connection.id} className="flex min-w-0 flex-wrap items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
                 <p className="flex min-w-0 items-center gap-2 text-sm font-semibold"><StatusDot tone={statusTone(connection.status)} /><span className="truncate">{connection.name}</span><span className="shrink-0 text-xs font-normal text-muted-foreground">{statusLabel(connection.status)}</span></p>
@@ -67,7 +71,10 @@ export function ConnectionsClient({ connections, categories }: { connections: Co
           ))}
         </ul>
       ) : <div className="p-4"><EmptyState title="No connections" /></div>}
-      <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">New connections start pending. Credentials are set separately and are never shown here.</p>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2 text-xs text-muted-foreground">
+        <p className="min-w-0">New connections start pending. Credentials are set separately and are never shown here.</p>
+        {revokedCount ? <button type="button" onClick={() => setShowRevoked(!showRevoked)} aria-pressed={showRevoked} className="min-h-11 shrink-0 underline underline-offset-4">{showRevoked ? 'Hide revoked' : `Show revoked (${revokedCount})`}</button> : null}
+      </div>
     </Panel>
   )
 }
