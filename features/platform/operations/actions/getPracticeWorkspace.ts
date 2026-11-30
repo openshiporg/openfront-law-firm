@@ -2,6 +2,7 @@
 
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
 import { formatMoneyLabel } from '@/features/platform/lib/money'
+import { consultationRowText, type ConsultationRowRecord } from '@/features/shared/consultation-row'
 
 import type { PracticeOverviewQueueItem, PracticeWorkspace, PracticeWorkspaceResponse, PracticeWorkspaceSection } from '../types'
 import { WORK_QUEUE_PAGE_SIZE, workQueuePageInfo } from '../lib/workQueuePagination'
@@ -97,6 +98,19 @@ const invoiceMetadataPageQuery = `
   }
 `
 
+const consultationPageQuery = `
+  query ConsultationWorkQueuePage($skip: Int!) {
+    consultations(
+      where: { status: { in: [requested, scheduled] } }
+      orderBy: [{ startsAt: asc }, { id: asc }]
+      take: ${WORK_QUEUE_PAGE_SIZE}
+      skip: $skip
+    ) {
+      id status startsAt location feeState intake { intakeNumber title primaryContact { displayName } } host { name }
+    }
+  }
+`
+
 const deadlinePageQuery = `
   query DeadlineWorkQueuePage($skip: Int!) {
     deadlines(
@@ -149,7 +163,7 @@ const signatureRequestPageQuery = `
   }
 `
 
-type WorkQueuePages = { intake?: number; conflicts?: number; relationships?: number; payments?: number; invoices?: number; deadlines?: number; tasks?: number; documents?: number; signatures?: number }
+type WorkQueuePages = { consultations?: number; intake?: number; conflicts?: number; relationships?: number; payments?: number; invoices?: number; deadlines?: number; tasks?: number; documents?: number; signatures?: number }
 type ConflictCheckRecord = {
   status: string | null
   createdAt: string | null
@@ -427,6 +441,28 @@ async function loadInvoiceMetadataRegister(requestedPage: number) {
   }
 }
 
+async function pageConsultationSection(section: PracticeWorkspaceSection, requestedPage: number) {
+  const page = workQueuePageInfo(section.total, requestedPage, section.items.length)
+  const canAct = section.items[0]?.canAct ?? false
+  if (page.page === 1) return { section: withPageInfo(section, page.page, section.items.length) }
+
+  const response = await keystoneClient<{ consultations: Array<ConsultationRowRecord & { id: string; status: string; startsAt: string | null }> | null }>(consultationPageQuery, {
+    skip: (page.page - 1) * page.pageSize,
+  })
+  if (!response.success) return { error: response.error }
+  if (!Array.isArray(response.data.consultations)) return { error: 'The authorized consultation page could not be loaded.' }
+  const items: PracticeOverviewQueueItem[] = response.data.consultations.map((record) => ({
+    id: record.id,
+    kind: 'Consultation',
+    ...consultationRowText(record),
+    status: record.status,
+    at: toIso(record.startsAt),
+    href: `/dashboard/platform/work#consultations-${encodeURIComponent(record.id)}`,
+    canAct,
+  }))
+  return { section: withPageInfo({ ...section, items }, page.page, items.length) }
+}
+
 async function pageDeadlineSection(section: PracticeWorkspaceSection, requestedPage: number) {
   const page = workQueuePageInfo(section.total, requestedPage, section.items.length)
   const canAct = section.items[0]?.canAct ?? false
@@ -497,6 +533,7 @@ export async function getPracticeWorkspace(
       if (category === 'contacts' && section.key === 'relationships') return pageMatterPartySection(section, workPages.relationships ?? 1)
       if (category === 'billing' && section.key === 'payments') return pagePaymentSection(section, workPages.payments ?? 1)
       if (category === 'billing' && section.key === 'invoices') return datedInvoiceSection(section)
+      if (category === 'work' && section.key === 'consultations') return pageConsultationSection(section, workPages.consultations ?? 1)
       if (category === 'work' && section.key === 'deadlines') return pageDeadlineSection(section, workPages.deadlines ?? 1)
       if (category === 'work' && section.key === 'tasks') return pageTaskSection(section, workPages.tasks ?? 1)
       if (category === 'documents' && section.key === 'documents') return pageDocumentSection(section, workPages.documents ?? 1)

@@ -4,6 +4,7 @@ import { formatInstant } from "../../platform/lib/datetime";
 import { formatMoneyLabel } from "../../platform/lib/money";
 import { activeFirmId, permissions, type PermissionKey } from "../access";
 import { webhookDispatchState } from "../../shared/dispatch-outcome";
+import { consultationRowText } from "../../shared/consultation-row";
 import { practiceOverview, type PracticeOverviewQueueItem } from "./practiceOverview";
 
 const trustAccountTypeLabels: Record<string, string> = {
@@ -144,9 +145,9 @@ export const practiceWorkspaceSources: Record<string, Source[]> = {
   work: [
     {
       key: "consultations", title: "Consultation calendar", description: "Requested and scheduled prospective-client meetings visible to the current intake role.",
-      model: "Consultation", permissions: ["canReadIntake"], where: { status: { in: ["requested", "scheduled"] } }, orderBy: { startsAt: "asc" },
+      model: "Consultation", permissions: ["canReadIntake"], where: { status: { in: ["requested", "scheduled"] } }, orderBy: [{ startsAt: "asc" }, { id: "asc" }],
       query: "id status startsAt endsAt timezone location feeMinor feeState intake { intakeNumber title primaryContact { displayName } } host { name }", kind: "Consultation",
-      map: (record) => ({ id: record.id, title: `${record.status === "requested" && record.startsAt && new Date(record.startsAt) < new Date() ? "Time passed, never confirmed · " : ""}${record.intake?.title ?? "Prospective-client consultation"}`, subtitle: `${record.intake?.primaryContact?.displayName ?? "Client unavailable"} · ${record.intake?.intakeNumber ?? "Intake"} · with ${record.host?.name ?? "unassigned host"}${record.location ? ` · ${record.location}` : ""}${record.feeState === "paid" ? (record.status === "requested" ? " · paid, awaiting confirmation" : " · fee paid") : record.feeState === "due" ? " · awaiting payment" : record.feeState === "refunded" ? " · fee refunded" : ""}`, status: record.status, at: iso(record.startsAt) }),
+      map: (record) => ({ id: record.id, ...consultationRowText(record), status: record.status, at: iso(record.startsAt) }),
     },
     {
       key: "docket", title: "Docket activity", description: "Recent filings, hearings, orders, and notices with source verification state.",
@@ -331,7 +332,7 @@ export const practiceWorkspaceSources: Record<string, Source[]> = {
   integrations: [
     {
       key: "connections", title: "Provider health", description: "Configured provider connections, sync health, and reauthorization needs.",
-      model: "IntegrationConnection", permissions: ["canReadIntegrations", "canManageIntegrations"], orderBy: { updatedAt: "desc" },
+      model: "IntegrationConnection", permissions: ["canReadIntegrations", "canManageIntegrations"], where: { status: { not: { equals: "revoked" } } }, orderBy: { updatedAt: "desc" },
       query: "id name provider category status lastSyncedAt lastErrorAt updatedAt office { name } externalLinksCount", kind: "Connection",
       map: (record) => ({ id: record.id, title: record.name, subtitle: `${record.provider} · ${record.category} · ${record.office?.name ?? "all offices"}`, status: record.status, at: iso(record.lastErrorAt ?? record.lastSyncedAt ?? record.updatedAt) }),
     },

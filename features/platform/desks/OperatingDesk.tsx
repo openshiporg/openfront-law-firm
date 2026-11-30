@@ -95,7 +95,7 @@ export async function OperatingDesk({
   register,
 }: {
   desk: DeskKind
-  workPages?: { deadlines: number; tasks: number }
+  workPages?: { consultations?: number; deadlines: number; tasks: number }
   documentPage?: number
   signaturePage?: number
   register?: RegisterParams | null
@@ -202,19 +202,19 @@ function getDocumentDeskPageHrefs(section: PracticeWorkspaceSection, sections: P
 }
 
 function getWorkPageHrefs(section: PracticeWorkspaceSection, sections: PracticeWorkspaceSection[]) {
-  if (!section.pagination || !['deadlines', 'tasks'].includes(section.key)) return undefined
-  const deadlinePage = sections.find((candidate) => candidate.key === 'deadlines')?.pagination?.page ?? 1
-  const taskPage = sections.find((candidate) => candidate.key === 'tasks')?.pagination?.page ?? 1
+  const pageKeys = { consultations: 'consultationPage', deadlines: 'deadlinePage', tasks: 'taskPage' } as const
+  if (!section.pagination || !(section.key in pageKeys)) return undefined
+  const pagination = section.pagination
   const href = (page: number) => {
-    const params = new URLSearchParams({
-      deadlinePage: String(section.key === 'deadlines' ? page : deadlinePage),
-      taskPage: String(section.key === 'tasks' ? page : taskPage),
-    })
+    const params = new URLSearchParams()
+    for (const [key, param] of Object.entries(pageKeys)) {
+      params.set(param, String(key === section.key ? page : sections.find((candidate) => candidate.key === key)?.pagination?.page ?? 1))
+    }
     return `/dashboard/platform/work?${params.toString()}#${section.key}`
   }
   return {
-    previous: section.pagination.hasPrevious ? href(section.pagination.page - 1) : null,
-    next: section.pagination.hasNext ? href(section.pagination.page + 1) : null,
+    previous: pagination.hasPrevious ? href(pagination.page - 1) : null,
+    next: pagination.hasNext ? href(pagination.page + 1) : null,
   }
 }
 

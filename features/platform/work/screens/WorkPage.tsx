@@ -2,6 +2,7 @@ import { OperatingDesk } from '@/features/platform/desks/OperatingDesk'
 import { parseRegisterParams } from '@/features/platform/operations/lib/workspaceRegister'
 
 type WorkSearchParams = Record<string, string | string[] | undefined> & {
+  consultationPage?: string | string[]
   deadlinePage?: string | string[]
   taskPage?: string | string[]
 }
@@ -17,7 +18,7 @@ export async function WorkPage({ searchParams }: { searchParams: Promise<WorkSea
   return (
     <OperatingDesk
       desk="work"
-      workPages={{ deadlines: pageNumber(params.deadlinePage), tasks: pageNumber(params.taskPage) }}
+      workPages={{ consultations: pageNumber(params.consultationPage), deadlines: pageNumber(params.deadlinePage), tasks: pageNumber(params.taskPage) }}
       register={parseRegisterParams(params)}
     />
   )
