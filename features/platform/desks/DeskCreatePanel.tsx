@@ -32,7 +32,13 @@ const matterForms: Array<{ kind: CreateKind; label: string }> = [
   { kind: 'message', label: 'Message' }, { kind: 'time', label: 'Time' }, { kind: 'expense', label: 'Expense' }, { kind: 'party', label: 'Party' },
 ]
 
-export function DeskCreatePanel({ desk, timeZone, matter }: { desk: DeskKind; timeZone: string; matter?: { id: string; label: string } }) {
+/** The permission each create needs on the server; a role without it is not offered the button. */
+const createPermission: Record<CreateKind, string> = {
+  task: 'canManageTasks', deadline: 'canManageCalendar', document: 'canManageDocuments', message: 'canManageCommunications',
+  time: 'canManageBilling', expense: 'canManageBilling', party: 'canManageMatters',
+}
+
+export function DeskCreatePanel({ desk, timeZone, matter, permissions }: { desk: DeskKind; timeZone: string; matter?: { id: string; label: string }; permissions?: string[] | null }) {
   const [selected, setSelected] = useState<CreateKind | null>(null)
   if (desk === 'matters' && !matter) {
     return (
@@ -45,7 +51,9 @@ export function DeskCreatePanel({ desk, timeZone, matter }: { desk: DeskKind; ti
       </section>
     )
   }
-  const options = matter ? matterForms : forms[desk]
+  // Known permissions narrow the list; an older session shape without them keeps every option (the server still checks).
+  const options = (matter ? matterForms : forms[desk]).filter((form) => !Array.isArray(permissions) || permissions.includes(createPermission[form.kind]))
+  if (!options.length) return null
   const active = options.find((form) => form.kind === selected)
   return (
     <section aria-labelledby={`create-${desk}-heading`} className="min-w-0 overflow-hidden rounded-[6px] border border-border bg-card">

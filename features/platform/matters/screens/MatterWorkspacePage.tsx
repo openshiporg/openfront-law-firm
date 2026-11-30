@@ -54,7 +54,7 @@ export async function MatterWorkspacePage({ matterId, teamPage = 1, partyPage = 
         <SectionJumps sections={orderedSections.map((section) => ({ key: section.key, title: section.title, total: section.pagination ? section.total ?? 0 : section.rows.length }))} />
         <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_23rem]">
           <div className="min-w-0 space-y-8">
-            {['open', 'on_hold', 'closing'].includes(matter.status) ? <DeskCreatePanel desk="matters" timeZone={timeZone} matter={{ id: matter.id, label: `${matter.matterNumber} · ${matter.title}` }} /> : null}
+            {['open', 'on_hold', 'closing'].includes(matter.status) ? <DeskCreatePanel desk="matters" timeZone={timeZone} matter={{ id: matter.id, label: `${matter.matterNumber} · ${matter.title}` }} permissions={sessionUser?.role?.permissions ?? null} /> : null}
             {orderedSections.map((section) => {
               const count = section.pagination ? section.total ?? 0 : section.rows.length
               return (
@@ -68,7 +68,7 @@ export async function MatterWorkspacePage({ matterId, teamPage = 1, partyPage = 
                       <ul className="divide-y divide-border">
                         {section.rows.map((row) => <li key={row.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-2.5 hover:bg-muted/40">
                           <div className="min-w-0">
-                            <h3 className="min-w-0 truncate text-sm font-medium text-foreground">{row.href ? <Link href={row.href} className="underline-offset-4 hover:text-[var(--lf-rust-ink)] hover:underline">{row.title}</Link> : row.title}</h3>
+                            <h3 className="min-w-0 truncate text-sm font-medium text-foreground">{row.href && canOpen(row.href) ? <Link href={row.href} className="underline-offset-4 hover:text-[var(--lf-rust-ink)] hover:underline">{row.title}</Link> : row.title}</h3>
                             <p className="mt-0.5 truncate text-xs text-muted-foreground">{row.meta}</p>
                           </div>
                           <StatusText status={row.status} />
