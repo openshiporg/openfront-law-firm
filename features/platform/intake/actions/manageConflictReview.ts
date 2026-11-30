@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache'
 import { keystoneClient, type KeystoneResponse } from '@/features/dashboard/lib/keystoneClient'
 
 type ConflictTerm = { id: string; term: string; termType: string }
-type ConflictMatch = { id: string; status: string; matchType: string; matchedContact?: { id: string; displayName: string } | null; matchedMatter?: { id: string; matterNumber: string; title: string } | null; matchedMatterParty?: { id: string } | null; dispositionsCount: number; latestDisposition?: Array<{ outcome: string; decidedAt: string }> | null }
+type ConflictMatch = { id: string; status: string; matchType: string; matchedContact?: { id: string; displayName: string } | null; matchedMatter?: { id: string; matterNumber: string; title: string } | null; matchedMatterParty?: { id: string; matter?: { id: string; matterNumber: string; title: string } | null } | null; dispositionsCount: number; latestDisposition?: Array<{ outcome: string; decidedAt: string }> | null }
 export type ConflictReviewSource = { kind: 'contact' | 'matter'; id: string; label: string }
 
 export type ConflictReviewSetup = {
@@ -33,7 +33,7 @@ export type ConflictReviewState = {
 
 const CHECK_PAGE_SIZE = 10 // literal in ConflictReviewSetup below
 const DETAIL_PAGE_SIZE = 50 // literal in ConflictReviewSetup below
-const matchFields = 'id status matchType matchedContact { id displayName } matchedMatter { id matterNumber title } matchedMatterParty { id } dispositionsCount latestDisposition: dispositions(orderBy: [{ decidedAt: desc }], take: 1) { outcome decidedAt }'
+const matchFields = 'id status matchType matchedContact { id displayName } matchedMatter { id matterNumber title } matchedMatterParty { id matter { id matterNumber title } } dispositionsCount latestDisposition: dispositions(orderBy: [{ decidedAt: desc }], take: 1) { outcome decidedAt }'
 
 function readConflictReviewPage(skip: number) {
   return keystoneClient<Pick<ConflictReviewSetup, 'conflictChecks'> & { viewerCanRunConflictChecks: boolean; viewerCanResolveConflicts: boolean }>(`
@@ -43,7 +43,7 @@ function readConflictReviewPage(skip: number) {
         id checkNumber status intake { intakeNumber title primaryContact { displayName } } matter { matterNumber title }
         terms(orderBy: [{ createdAt: asc }, { id: asc }], take: 50) { id term termType }
         termsCount
-        matches(orderBy: [{ createdAt: asc }, { id: asc }], take: 50) { id status matchType matchedContact { id displayName } matchedMatter { id matterNumber title } matchedMatterParty { id } dispositionsCount latestDisposition: dispositions(orderBy: [{ decidedAt: desc }], take: 1) { outcome decidedAt } }
+        matches(orderBy: [{ createdAt: asc }, { id: asc }], take: 50) { id status matchType matchedContact { id displayName } matchedMatter { id matterNumber title } matchedMatterParty { id matter { id matterNumber title } } dispositionsCount latestDisposition: dispositions(orderBy: [{ decidedAt: desc }], take: 1) { outcome decidedAt } }
         matchesCount
       }
     }

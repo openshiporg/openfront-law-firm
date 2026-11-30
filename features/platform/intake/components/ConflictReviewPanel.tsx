@@ -26,7 +26,9 @@ import { loadConflictCheckDetail, manageConflictReview, searchConflictSources, t
 import { shouldShowDispositionForm } from '../lib/conflictReviewState'
 import { useKeptForm } from '../../components/useKeptForm'
 
-export function ConflictReviewPanel({ setup, pageHrefs, timeZone }: { setup: ConflictReviewSetup; pageHrefs?: { previous: string | null; next: string | null }; timeZone: string }) {
+type SourceAccess = { contacts: boolean; matters: boolean }
+
+export function ConflictReviewPanel({ setup, pageHrefs, timeZone, canOpenSources = { contacts: true, matters: true } }: { setup: ConflictReviewSetup; pageHrefs?: { previous: string | null; next: string | null }; timeZone: string; canOpenSources?: SourceAccess }) {
   return (
     <section id="conflict-review" className="min-w-0 scroll-mt-20 space-y-3" aria-labelledby="manual-conflicts-heading">
       <h2 id="manual-conflicts-heading" className="flex min-w-0 items-baseline gap-2 text-base font-semibold tracking-tight text-foreground">
@@ -35,7 +37,7 @@ export function ConflictReviewPanel({ setup, pageHrefs, timeZone }: { setup: Con
       </h2>
       {!setup.conflictChecks.length ? <EmptyState title="No conflict checks awaiting work" /> : (
         <div className="space-y-4">
-          {setup.conflictChecks.map((check, index) => <ConflictCheck key={check.id} check={check} setup={setup} timeZone={timeZone} startOpen={index === 0} />)}
+          {setup.conflictChecks.map((check, index) => <ConflictCheck key={check.id} check={check} setup={setup} timeZone={timeZone} startOpen={index === 0} canOpenSources={canOpenSources} />)}
         </div>
       )}
       {setup.pageCount > 1 && pageHrefs ? (
@@ -45,7 +47,7 @@ export function ConflictReviewPanel({ setup, pageHrefs, timeZone }: { setup: Con
   )
 }
 
-function ConflictCheck({ check, setup, timeZone, startOpen }: { check: ConflictReviewSetup['conflictChecks'][number]; setup: ConflictReviewSetup; timeZone: string; startOpen: boolean }) {
+function ConflictCheck({ check, setup, timeZone, startOpen, canOpenSources }: { check: ConflictReviewSetup['conflictChecks'][number]; setup: ConflictReviewSetup; timeZone: string; startOpen: boolean; canOpenSources: SourceAccess }) {
   const router = useRouter()
   // A queue of checks stays scannable: one card open, the rest one line each until opened.
   const [open, setOpen] = useState(startOpen)
@@ -174,13 +176,13 @@ function ConflictCheck({ check, setup, timeZone, startOpen }: { check: ConflictR
             <ul className="mt-2 divide-y divide-border">
               {matches.map((match) => {
                 const latestDisposition = match.latestDisposition?.[0]
-                const source = match.matchedContact ? { label: match.matchedContact.displayName, href: `/dashboard/contacts/${match.matchedContact.id}` } : match.matchedMatter ? { label: `${match.matchedMatter.matterNumber} · ${match.matchedMatter.title}`, href: `/dashboard/platform/matters/${match.matchedMatter.id}` } : match.matchedMatterParty ? { label: 'Linked matter party', href: `/dashboard/matter-parties/${match.matchedMatterParty.id}` } : null
+                const source = match.matchedContact ? { label: match.matchedContact.displayName, href: !canOpenSources.contacts ? null : `/dashboard/platform/contacts/${encodeURIComponent(match.matchedContact.id)}` } : match.matchedMatter ? { label: `${match.matchedMatter.matterNumber} · ${match.matchedMatter.title}`, href: canOpenSources.matters ? `/dashboard/platform/matters/${encodeURIComponent(match.matchedMatter.id)}` : null } : match.matchedMatterParty?.matter ? { label: `Party on ${match.matchedMatterParty.matter.matterNumber} · ${match.matchedMatterParty.matter.title}`, href: canOpenSources.matters ? `/dashboard/platform/matters/${encodeURIComponent(match.matchedMatterParty.matter.id)}#party-maintenance` : null } : null
                 const canContinueReview = setup.canResolve && !!source && shouldShowDispositionForm(status, match)
                 return (
                   <li key={match.id} className="min-w-0 space-y-2 py-3 text-sm">
                     <div className="flex min-w-0 items-center gap-2">
                       <StatusDot tone={statusTone(match.status)} />
-                      {source ? <Link href={source.href} className="min-w-0 truncate font-medium text-foreground underline-offset-4 hover:underline">{source.label}</Link> : <span className="min-w-0 truncate text-muted-foreground">Source unavailable</span>}
+                      {source?.href ? <Link href={source.href} className="min-w-0 truncate font-medium text-foreground underline-offset-4 hover:underline">{source.label}</Link> : source ? <span className="min-w-0 truncate font-medium text-foreground">{source.label}</span> : <span className="min-w-0 truncate text-muted-foreground">Source unavailable</span>}
                       <span className="shrink-0 text-xs capitalize text-muted-foreground">{match.matchType.replaceAll('_', ' ')}</span>
                     </div>
                     <p className="break-words pl-4 text-xs text-muted-foreground">
