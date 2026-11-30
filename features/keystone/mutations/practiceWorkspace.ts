@@ -343,7 +343,7 @@ export const practiceWorkspaceSources: Record<string, Source[]> = {
     },
     {
       key: "webhooks", title: "Webhook deliveries", description: "Webhooks go out on the request that causes them. A failed or interrupted delivery can be retried by staff.",
-      model: "WebhookDelivery", permissions: ["canReadIntegrations", "canManageIntegrations"], where: { status: { in: ["pending", "processing", "failed", "dead_letter"] } }, orderBy: { updatedAt: "desc" },
+      model: "WebhookDelivery", permissions: ["canReadIntegrations", "canManageIntegrations"], where: { status: { in: ["pending", "processing", "failed", "dead_letter"] }, subscription: { status: { not: { equals: "revoked" } } } }, orderBy: { updatedAt: "desc" },
       query: "id eventId eventType status lastError attemptCount nextAttemptAt updatedAt subscription { name } matter { matterNumber }", kind: "Webhook delivery",
       map: (record) => ({ id: record.id, title: record.eventType, subtitle: `${record.subscription?.name ?? "Subscription"} · ${record.eventId} · ${record.attemptCount ?? 0} attempts · ${webhookDispatchState(record.status, record.lastError).guidance}`, status: webhookDispatchState(record.status, record.lastError).status, at: iso(record.nextAttemptAt ?? record.updatedAt) }),
     },
