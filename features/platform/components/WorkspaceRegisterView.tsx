@@ -52,7 +52,7 @@ export function WorkspaceRegisterView({
             </span>
           </label>
         ) : <p className="text-xs text-muted-foreground lg:self-center">No text search for this register</p>}
-        {register.historyAvailable ? <label className={labelClass} htmlFor="register-scope">Inventory<FormSelect id="register-scope" name="scope" defaultValue={params.scope ?? "queue"} className={fieldClass}><option value="queue">Operational queue</option><option value="history">Include completed history</option></FormSelect></label> : null}
+        {register.historyAvailable ? <label className={labelClass} htmlFor="register-scope">Show<FormSelect id="register-scope" name="scope" defaultValue={params.scope ?? "queue"} className={fieldClass}><option value="queue">Open items</option><option value="history">Include closed and completed</option></FormSelect></label> : null}
         {register.statusOptions.length ? (
           <label className={labelClass} htmlFor="register-status">
             Status

@@ -21,16 +21,22 @@ export async function listPaymentProviders() {
   `)
 }
 
-export async function togglePaymentProvider(formData: FormData) {
+export type ProviderToggleState = { ok: boolean; message: string; revision: number }
+
+/** Turns a provider on or off. Called from a confirmed form, so a single stray tap never switches payments off. */
+export async function togglePaymentProvider(previous: ProviderToggleState, formData: FormData): Promise<ProviderToggleState> {
+  const revision = previous.revision + 1
   const id = String(formData.get('id') ?? '')
   const isInstalled = String(formData.get('isInstalled') ?? '') === 'true'
-  if (!id) return
-  await keystoneClient(`
+  if (!id) return { ok: false, message: 'Choose a payment provider.', revision }
+  const response = await keystoneClient<{ updatePaymentProvider: { id: string; isInstalled: boolean } | null }>(`
     mutation TogglePaymentProvider($id: ID!, $isInstalled: Boolean) {
-      updatePaymentProvider(where: { id: $id }, data: { isInstalled: $isInstalled }) { id }
+      updatePaymentProvider(where: { id: $id }, data: { isInstalled: $isInstalled }) { id isInstalled }
     }
   `, { id, isInstalled })
+  if (!response.success || !response.data.updatePaymentProvider) return { ok: false, message: 'Nothing was changed. Managing payment providers needs payment-management access.', revision }
   revalidatePath('/dashboard/platform/payment-providers')
+  return { ok: true, message: isInstalled ? 'Turned on. Clients can pay online again.' : 'Turned off. Online payments through this account are stopped.', revision }
 }
 
 const FUNCTIONS = {
