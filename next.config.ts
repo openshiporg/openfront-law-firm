@@ -6,7 +6,10 @@ const s3Hostname = process.env.S3_ENDPOINT ? process.env.S3_ENDPOINT.replace(/^h
 const nextConfig: NextConfig = {
   reactCompiler: true,
   allowedDevOrigins: ['law-firm.local'],
-  serverExternalPackages: ['graphql'],
+  // graphql-upload must be one module instance: the shared Keystone context (built in whichever
+  // server layer loads first) checks `instanceof Upload` against the class /api/graphql's
+  // processRequest creates. A bundled second copy rejects every portrait upload.
+  serverExternalPackages: ['graphql', 'graphql-upload'],
   experimental: {
     serverActions: {
       bodySizeLimit: '10mb',
