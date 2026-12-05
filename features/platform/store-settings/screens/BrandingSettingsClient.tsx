@@ -70,7 +70,7 @@ export function BrandingSettingsClient({ setup, publication = 'unpublished' }: {
   if (setup.status === 'error') {
     return (
       <div className="max-w-2xl">
-        <ErrorBanner title="Store settings unavailable">Saved settings are unchanged. Reload the page to try again.</ErrorBanner>
+        <ErrorBanner title="Firm branding unavailable">Saved settings are unchanged. Reload the page to try again.</ErrorBanner>
       </div>
     )
   }
@@ -84,10 +84,10 @@ export function BrandingSettingsClient({ setup, publication = 'unpublished' }: {
       <input type="hidden" name="firmId" value={firm?.id || ''} />
 
       <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-        <aside aria-label="Storefront preview" className="min-w-0 lg:sticky lg:top-20 lg:order-last">
+        <aside aria-label="Public site preview" className="min-w-0 lg:sticky lg:top-20 lg:order-last">
           <div className="overflow-hidden rounded-[6px] border border-border bg-card">
             <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
-              <p className="text-xs font-medium text-muted-foreground">Storefront preview</p>
+              <p className="text-xs font-medium text-muted-foreground">Public site preview</p>
               <Link href="/dashboard/platform/public-site" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"><StatusDot tone={!firm ? 'zinc' : publication === 'unpublished' ? 'amber' : 'emerald'} />{!firm ? 'No firm' : publication === 'unpublished' ? 'Site not published' : publication === 'booking' ? 'Published · booking open' : 'Published'}</Link>
             </div>
             <div className="bg-[oklch(0.955_0.010_78)] px-5 py-6 text-[oklch(0.22_0.01_78)]">
@@ -175,13 +175,13 @@ export function BrandingSettingsClient({ setup, publication = 'unpublished' }: {
             <p role="alert" className="text-destructive">{state.message}</p>
           ) : null}
           {!state.message && state.saved ? (
-            <p role="status" className="inline-flex items-center gap-2 text-foreground"><StatusDot tone="emerald" />Store settings saved.</p>
+            <p role="status" className="inline-flex items-center gap-2 text-foreground"><StatusDot tone="emerald" />Firm branding saved.</p>
           ) : null}
         </div>
         <StoreSettingsSaveBar
           isSaving={false}
-          label="Save store settings"
-          button={<Track><button type="submit" disabled={!firm} className={pillPrimaryClass}><Save className="size-4" aria-hidden="true" /> Save store settings</button></Track>}
+          label="Save firm branding"
+          button={<Track><button type="submit" disabled={!firm} className={pillPrimaryClass}><Save className="size-4" aria-hidden="true" /> Save firm branding</button></Track>}
         />
       </div>
     </form>

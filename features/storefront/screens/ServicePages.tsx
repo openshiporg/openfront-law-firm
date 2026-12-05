@@ -93,7 +93,7 @@ export async function HomePage() {
   const team = attorneys ?? []
   const terms = commonTerms(services)
   const street = settings.officeAddress[0]?.split(',')[0]?.trim()
-  const lede = [team.length ? `${countWord(team.length)} attorneys` : null, street ? `at ${street}` : null, place ? `in ${place.city}` : null].filter(Boolean).join(' ')
+  const lede = [team.length ? `${countWord(team.length)} ${team.length === 1 ? 'attorney' : 'attorneys'}` : null, street ? `at ${street}` : null, place ? `in ${place.city}` : null].filter(Boolean).join(' ')
   return <PublicPage dock={settings.bookingEnabled ? <div className="sf-track sf-track--block"><Link href="/practice-areas" className="sf-pill sf-pill--lg">Request a consultation</Link></div> : undefined}>
     <section className="alt-hero" aria-labelledby="home-title">
       {/* eslint-disable-next-line @next/next/no-img-element -- first-paint hero, never lazy */}

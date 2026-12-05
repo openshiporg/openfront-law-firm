@@ -9,8 +9,8 @@ export async function BrandingPage() {
   const publication = policy?.status !== 'published' ? 'unpublished' : policy.publicBookingEnabled ? 'booking' : 'published'
   return (
     <PracticePage
-      title="Store Settings"
-      description="Firm identity, logo and storefront accent"
+      title="Firm branding"
+      description="Firm identity, logo and public site accent"
     >
       <BrandingSettingsClient setup={setup} publication={publication} />
     </PracticePage>

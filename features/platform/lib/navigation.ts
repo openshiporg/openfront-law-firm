@@ -120,11 +120,11 @@ export const practiceNavGroups: PracticeNavGroup[] = [
   },
   {
     id: 'storefront',
-    title: 'Storefront',
+    title: 'Website',
     icon: Store,
     items: [
       { title: 'Public site', href: '/dashboard/platform/public-site', description: 'Publication, notices, practice areas and attorney profiles.', icon: Globe },
-      { title: 'Store Settings', href: '/dashboard/platform/branding', description: 'Public site identity, logo, accent color, and support contact.', icon: Palette },
+      { title: 'Firm branding', href: '/dashboard/platform/branding', description: 'Public site identity, logo, accent color, and support contact.', icon: Palette },
     ],
   },
 ]
