@@ -3,6 +3,7 @@ import type { Context } from ".keystone/types";
 
 import { isInteractiveHumanSession, type Session } from "../access";
 import { sha256Digest } from "../lib/digests";
+import { blockingConflictCheckStatuses } from "../lib/conflict-status";
 import { assertLifecycleTransition } from "../lib/lifecycles";
 import { runSerializableTransaction } from "../lib/transactions";
 import { assertCurrentCommandActor } from "./command-authority";
@@ -58,6 +59,12 @@ export async function scheduleConsultation(
     if (consultation.status === "requested" && consultation.feeMinor > 0) {
       const fee = await tx.payment.findFirst({ where: { firmId, idempotencyKey: consultationPaymentKey(consultation.id) }, select: { status: true } });
       if (!fee || !["captured", "settled"].includes(fee.status)) throw new Error("The consultation fee has not been paid yet; the client confirms the time by paying.");
+    }
+    // The client is told the firm checks for conflicts before confirming; a first confirmation
+    // waits for every open check on the intake (rescheduling an already confirmed meeting does not).
+    if (consultation.status !== "scheduled") {
+      const openChecks = await tx.conflictCheck.count({ where: { firmId, intakeId: consultation.intakeId, status: { in: [...blockingConflictCheckStatuses] } } });
+      if (openChecks) throw new Error("The conflict check for this request is not cleared yet. Finish it in Intake & conflicts, then confirm the consultation.");
     }
 
     const host = await tx.firmMembership.findFirst({
