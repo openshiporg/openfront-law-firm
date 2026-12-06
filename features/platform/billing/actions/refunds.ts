@@ -143,6 +143,8 @@ export async function getRefundSetup(): Promise<{ success: true; data: RefundSet
       payments: response.data.payments.map(toOption).filter((payment) => payment.refundableMinor > 0),
       refunds: response.data.refunds.map(({ requestedBy, approvedBy, payment, invoice, ...row }) => ({
         ...row,
+        // A finished refund's working note stays on the record and in the audit log; the list does not send it.
+        explanation: row.status === 'succeeded' || row.status === 'cancelled' ? null : row.explanation,
         requestedById: requestedBy?.id ?? null,
         requestedByName: requestedBy?.name ?? null,
         approvedByName: approvedBy?.name ?? null,
