@@ -61,6 +61,10 @@ function RemoveMemberForm({ matterId, member, onDone }: { matterId: string; memb
   )
 }
 
+// Status events store a code for how the change happened; staff read words. A plain transition
+// adds nothing to the arrow above it, so only the intake conversion gets a label.
+const statusActionLabels: Record<string, string | undefined> = { 'intake.converted': 'Opened from a cleared intake' }
+
 export function MatterTeamPanel({ matterId, team }: { matterId: string; team: MatterTeamEntry[] | null }) {
   const [open, setOpen] = useState<string | null>(null)
   const close = () => setOpen(null)
@@ -240,7 +244,7 @@ export function StatusHistoryList({ history, timeZone }: { history: Array<{ id: 
               <span className="min-w-0 truncate text-sm font-semibold text-foreground">{event.fromStatus ? `${statusLabel(event.fromStatus)} → ` : ''}{statusLabel(event.toStatus)}</span>
               <span className="ml-auto shrink-0 whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">{format(event.occurredAt)}</span>
             </div>
-            <p className={cn('pl-4 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]')}>{[event.actorUser?.name, event.action ? statusLabel(event.action) : null, event.reason].filter(Boolean).join(' · ') || 'System'}</p>
+            <p className={cn('pl-4 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]')}>{[event.actorUser?.name, event.action ? statusActionLabels[event.action] : null, event.reason].filter(Boolean).join(' · ') || 'System'}</p>
           </li>)}
         </ol>
       ) : <div className="p-4"><EmptyState title="No status changes yet" /></div>}

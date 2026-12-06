@@ -71,7 +71,7 @@ function ConversionForm({ intake, setup, onOpened }: { intake: IntakeSetup['deci
       <div className="grid min-w-0 gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3">
         <Field id={`number-${intake.id}`} name="matterNumber" label="Matter number" required defaultValue={setup.suggestedMatterNumber} />
         <Field id={`title-${intake.id}`} name="matterTitle" label="Matter title" required defaultValue={intake.title} />
-        <SearchableOptionSelect id={`attorney-${intake.id}`} name="responsibleAttorneyId" label="Responsible attorney" required kind="member" total={setup.membershipsCount} options={setup.memberships.map((membership) => ({ value: membership.user.id, label: membership.user.name }))} />
+        <SearchableOptionSelect id={`attorney-${intake.id}`} name="responsibleAttorneyId" label="Responsible attorney" required kind="attorney" total={setup.attorneyMembershipsCount} options={setup.attorneyMemberships.map((membership) => ({ value: membership.user.id, label: membership.user.name }))} />
         <SearchableOptionSelect id={`office-${intake.id}`} name="conversionOfficeId" label="Office" emptyLabel="No office selected" kind="office" total={setup.officesCount} options={setup.offices.map((office) => ({ value: office.id, label: office.name }))} value={officeId} onValueChange={setOfficeId} />
         <SearchableOptionSelect id={`area-${intake.id}`} name="practiceAreaId" label="Practice area" emptyLabel="No practice area selected" kind="practiceArea" total={setup.practiceAreasCount} options={setup.practiceAreas.map((area) => ({ value: area.id, label: area.name }))} value={areaId} onValueChange={setAreaId} />
         <Field id={`reason-${intake.id}`} name="conversionReason" label="Conversion reason" required minLength={10} />

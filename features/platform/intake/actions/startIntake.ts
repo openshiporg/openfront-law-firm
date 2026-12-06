@@ -10,6 +10,9 @@ export type IntakeSetup = {
   officesCount: number
   memberships: Array<{ user: { id: string; name: string; email: string } }>
   membershipsCount: number
+  // Members who may be responsible attorney on a matter (role can manage matters).
+  attorneyMemberships: Array<{ user: { id: string; name: string; email: string } }>
+  attorneyMembershipsCount: number
   practiceAreas: Array<{ id: string; name: string }>
   practiceAreasCount: number
   decisionIntakes: Array<{ id: string; intakeNumber: string; title: string; primaryContact: { displayName: string }; practiceArea?: { id: string } | null }>
@@ -53,6 +56,10 @@ export async function getIntakeSetup(requestedDecisionPage = 1) {
         user { id name email }
       }
       membershipsCount: firmMembershipsCount(where: { status: { equals: active } })
+      attorneyMemberships: firmMemberships(where: { status: { equals: active }, role: { status: { equals: active }, canManageMatters: { equals: true } } }, orderBy: [{ createdAt: asc }], take: 100) {
+        user { id name email }
+      }
+      attorneyMembershipsCount: firmMembershipsCount(where: { status: { equals: active }, role: { status: { equals: active }, canManageMatters: { equals: true } } })
       practiceAreas(where: { status: { equals: active } }, orderBy: [{ name: asc }], take: 100) { id name }
       practiceAreasCount(where: { status: { equals: active } })
       decisionIntakes: intakes(where: { status: { equals: decision } }, orderBy: [{ receivedAt: asc }, { id: asc }], take: 10, skip: $decisionSkip) {

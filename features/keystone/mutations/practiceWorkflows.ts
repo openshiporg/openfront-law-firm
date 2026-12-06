@@ -169,12 +169,14 @@ export async function convertIntakeToMatter(
     const [clearedChecks, blockingChecks, attorney, office, practiceArea] = await Promise.all([
       tx.conflictCheck.findMany({ where: { firmId, intakeId: intake.id, status: "cleared" }, select: { id: true } }),
       tx.conflictCheck.count({ where: { firmId, intakeId: intake.id, status: { in: [...blockingConflictCheckStatuses] } } }),
-      tx.user.findFirst({ where: { id: args.responsibleAttorneyId, status: "active", firmMemberships: { some: { firmId, status: "active" } } }, select: { id: true } }),
+      // The responsible attorney is the lawyer accountable for the matter: an active member whose
+      // active role can manage matters (attorneys, firm administrators), not paralegal, billing or intake staff.
+      tx.user.findFirst({ where: { id: args.responsibleAttorneyId, status: "active", firmMemberships: { some: { firmId, status: "active", role: { status: "active", canManageMatters: true } } } }, select: { id: true } }),
       args.officeId ? tx.office.findFirst({ where: { id: args.officeId, firmId }, select: { id: true } }) : null,
       args.practiceAreaId ? tx.practiceArea.findFirst({ where: { id: args.practiceAreaId, firmId, status: "active" }, select: { id: true } }) : null,
     ]);
     if (!clearedChecks.length || blockingChecks) throw new Error("Conversion requires a cleared conflict review and no blocking check.");
-    if (!attorney) throw new Error("Responsible attorney must be active in the firm.");
+    if (!attorney) throw new Error("Choose an attorney as the responsible attorney. Paralegal, billing and intake staff cannot be responsible for a matter.");
     if (args.officeId && !office) throw new Error("Office was not found in the active firm.");
     if (args.practiceAreaId && !practiceArea) throw new Error("Practice area was not found in the active firm.");
     if (intake.convertedMatter) {

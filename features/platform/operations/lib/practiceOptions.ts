@@ -1,5 +1,5 @@
 export type PracticeOptionKind =
-  | 'member' | 'office' | 'practiceArea' | 'role' | 'contact' | 'clientContact' | 'matter'
+  | 'member' | 'attorney' | 'office' | 'practiceArea' | 'role' | 'contact' | 'clientContact' | 'matter'
   | 'portalAccount' | 'trustAccount' | 'trustLedger' | 'connection'
 
 export type PracticeOption = { value: string; label: string; currencyCode?: string }
@@ -34,6 +34,12 @@ export const practiceOptionDefinitions: Record<PracticeOptionKind, PracticeOptio
     // duplicate names and support an exact already-known identity ID instead.
     // An empty ID filter is rejected by Keystone, so the unfiltered first page omits it.
     where: (q) => ({ status: { equals: 'active' }, ...(q.contains ? { OR: [{ user: { name: q } }, { user: { id: { equals: q.contains } } }] } : {}) }),
+    map: (row) => ({ value: text(row, 'user', 'id'), label: `${text(row, 'user', 'name') || 'Unnamed member'}${text(row, 'user', 'email') ? ` · ${text(row, 'user', 'email')}` : ''}` }),
+  },
+  // Members who may be responsible attorney: their active role can manage matters.
+  attorney: {
+    query: `query AttorneyOptions($where: FirmMembershipWhereInput!, $take: Int!, $skip: Int!) { rows: firmMemberships(where: $where, orderBy: [{ createdAt: asc }, { id: asc }], take: $take, skip: $skip) { user { id name email } } }`,
+    where: (q) => ({ status: { equals: 'active' }, role: { status: { equals: 'active' }, canManageMatters: { equals: true } }, ...(q.contains ? { OR: [{ user: { name: q } }, { user: { id: { equals: q.contains } } }] } : {}) }),
     map: (row) => ({ value: text(row, 'user', 'id'), label: `${text(row, 'user', 'name') || 'Unnamed member'}${text(row, 'user', 'email') ? ` · ${text(row, 'user', 'email')}` : ''}` }),
   },
   office: {

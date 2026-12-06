@@ -88,13 +88,14 @@ function DashboardLayoutContent({ children, adminMeta, authenticatedItem }: Dash
 
   return (
     <>
+      <a href="#dashboard-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-background focus:px-4 focus:py-3 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-md">Skip to main content</a>
       <Sidebar
         adminMeta={adminMeta}
         user={authenticatedItem}
         onOpenDialog={() => setIsOnboardingDialogOpen(true)}
       />      
       {/* pb-20 keeps the last rows and fields clear of the floating assistant button */}
-      <SidebarInset className="min-w-0 pb-20">
+      <SidebarInset id="dashboard-main" tabIndex={-1} className="min-w-0 pb-20 focus:outline-none">
         {children}
       </SidebarInset>
       <RightSidebar side="right" />
