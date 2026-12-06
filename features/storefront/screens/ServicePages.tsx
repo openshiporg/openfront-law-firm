@@ -256,6 +256,11 @@ export async function BookingPage({ searchParams }: { searchParams: Promise<{ se
   const at = typeof query.at === 'string' ? query.at.slice(0, 40) : ''
   const lookup = selected ? await getConsultationServiceById(selected) : null
   if (lookup?.status === 'unavailable') return <ServiceUnavailable title="Choose an appointment" retryHref={`/consultation?service=${encodeURIComponent(selected ?? '')}`} />
+  // A link that names the practice area in words (/consultation?service=family-law) leads to the same booking form.
+  if (selected && lookup?.status === 'ok' && !lookup.data && /^[a-z0-9][a-z0-9-]{1,80}$/.test(selected)) {
+    const named = await getConsultationService(selected)
+    if (named.status === 'ok' && named.data) redirect(`/consultation?service=${encodeURIComponent(named.data.id)}${at ? `&at=${encodeURIComponent(at)}` : ''}`)
+  }
   const service = lookup?.status === 'ok' ? lookup.data : null
   const notice = settings.publication.firstContactNotice
   // While booking is open, a named service that does not exist (or is not public) is a missing record.
