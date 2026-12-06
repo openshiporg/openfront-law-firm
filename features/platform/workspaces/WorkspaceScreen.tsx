@@ -18,6 +18,7 @@ import { PortalManagementPanel } from '@/features/platform/portal/components/Por
 import { PortalPolicyDirectory, type PortalDirectoryParams } from '@/features/platform/portal/components/PortalPolicyDirectory'
 import { BillingOperationsPanel } from '@/features/platform/billing/components/BillingOperationsPanel'
 import { BillingRatesPanel } from '@/features/platform/billing/components/BillingRatesPanel'
+import { NoRateNotice } from '@/features/platform/billing/components/NoRateNotice'
 import { BillingPaymentPanel } from '@/features/platform/billing/components/BillingPaymentPanel'
 import { BillingRefundsPanel } from '@/features/platform/billing/components/BillingRefundsPanel'
 import { GovernanceManagementPanel } from '@/features/platform/governance/components/GovernanceManagementPanel'
@@ -165,6 +166,7 @@ export async function WorkspaceScreen({ category, intakePage, conflictPage, invo
             ...response.data.sections.map((section) => ({ key: category === 'intake' && section.key === 'conflicts' ? 'conflict-review' : section.key, title: portalSectionCopy[section.key] && category === 'portal' ? portalSectionCopy[section.key].title : category === 'intake' && section.key === 'conflicts' ? 'Conflict review' : section.title, total: section.total })),
             ...(!panelFirst && commandPanels.length ? [{ key: 'actions', title: deckTitle(category) }] : []),
           ]} />
+          {category === 'billing' ? <NoRateNotice /> : null}
           {panelFirst ? <CommandDeck title={deckTitle(category)} panels={commandPanels} /> : null}
           {category === 'billing' && invoiceMetadataRegister ? (
             <InvoiceMetadataRegister

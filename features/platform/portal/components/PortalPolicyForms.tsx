@@ -1,7 +1,6 @@
 'use client'
 
 import { useActionState, useState } from 'react'
-import { FormSelect } from '@/components/ui/form-select'
 import { useFormStatus } from 'react-dom'
 import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -9,7 +8,6 @@ import {
   Meta,
   MetaGrid,
   Track,
-  fieldClass,
   labelClass,
   pillClass,
   pillDangerClass,
@@ -46,15 +44,12 @@ export function PortalPolicyForm({ revision }: { revision: number }) {
     </summary>
     <form {...actionForm} className="min-w-0 space-y-4 border-t border-border p-4">
       <input type="hidden" name="operation" value="policy" /><input type="hidden" name="expectedRevision" value={revision} />
-      <label className={labelClass}>Who can share a matter<FormSelect className={fieldClass} name="mode">
-        <option value="read_intersection">Staff who can open the matter and are on its team</option>
-        <option value="manager_discovery_review">Portal managers only (preview, not enforced)</option>
-        <option value="live_team_only_review">Current matter team only (preview, not enforced)</option>
-      </FormSelect></label>
+      <input type="hidden" name="mode" value="read_intersection" />
+      <p className="text-sm text-muted-foreground">Staff who can open a matter and are on its team can share it with the client.</p>
       <fieldset className="min-w-0">
         <legend className="mb-2 text-xs font-medium text-muted-foreground">Matters that can be shared</legend>
         <div className="flex flex-wrap gap-2">
-          {[['open', 'Open'], ['on_hold', 'On hold'], ['closing', 'Closing'], ['proposed', 'Proposed (preview)'], ['pending_conflict', 'Pending conflict check (preview)'], ['closed', 'Closed (preview)'], ['declined', 'Declined (preview)']].map(([value, label]) => <label key={value} className={chipClass}><input type="checkbox" name="statuses" value={value} defaultChecked={value === 'open'} className="relative size-5 accent-foreground after:absolute after:-inset-3 after:content-['']" />{label}</label>)}
+          {[['open', 'Open'], ['on_hold', 'On hold'], ['closing', 'Closing']].map(([value, label]) => <label key={value} className={chipClass}><input type="checkbox" name="statuses" value={value} defaultChecked={value === 'open'} className="relative size-5 accent-foreground after:absolute after:-inset-3 after:content-['']" />{label}</label>)}
         </div>
       </fieldset>
       <label className={labelClass}>Reason for change<textarea className={textareaClass} required name="reason" minLength={5} maxLength={2000} /></label>

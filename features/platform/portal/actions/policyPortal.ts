@@ -30,7 +30,7 @@ export async function policyPortal(_state: PolicyPortalState, form: FormData): P
       if (!response.success) return { ok: false, message: 'The sharing rules weren’t saved. Someone may have changed them; reload the page and try again.' }
       revalidatePath('/dashboard/platform/portal')
       const result = response.data.recordPortalDiscoveryPolicy
-      return { ok: true, message: result.admission === 'admitted' ? 'Sharing rules saved.' : 'Saved as a preview only; the current sharing rules still apply.' }
+      return { ok: result.admission === 'admitted', message: result.admission === 'admitted' ? 'Sharing rules saved.' : 'The sharing rules weren’t saved. Reload the page and try again.' }
     }
     const operation = required(form, 'operation')
     if (!['grant', 'revoke'].includes(operation)) throw new Error('Unsupported operation.')

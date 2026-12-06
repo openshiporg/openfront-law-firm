@@ -1,4 +1,3 @@
-import { ViewerTime } from '@/features/dashboard/components/ViewerTime'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
@@ -105,8 +104,8 @@ export async function PracticeReportsPanel({ auditPage = 1, reportDeadlinePage =
       </div>
 
       <div className="grid min-w-0 gap-6 xl:grid-cols-2">
-        <AccountsReceivableRegister rows={ar} unavailable={arSourceRows === null} />
-        <TrustSnapshotRegister rows={snapshots} sample={trustSample} />
+        <AccountsReceivableRegister rows={ar} unavailable={arSourceRows === null} timeZone={timeZone} />
+        <TrustSnapshotRegister rows={snapshots} sample={trustSample} timeZone={timeZone} />
       </div>
       <ReportDeadlineRegister register={deadlines} auditPage={auditPage} timeZone={timeZone} />
       <AuditEventRegister register={audit} reportDeadlinePage={reportDeadlinePage} timeZone={timeZone} />
@@ -195,7 +194,7 @@ function RegisterHeading({ id, title, meta }: { id?: string; title: string; meta
 const th = 'whitespace-nowrap px-3 py-2 text-left text-xs font-medium text-muted-foreground'
 const td = 'px-3 py-2.5 align-top'
 
-function AccountsReceivableRegister({ rows, unavailable }: { rows: ArRow[]; unavailable: boolean }) {
+function AccountsReceivableRegister({ rows, unavailable, timeZone }: { rows: ArRow[]; unavailable: boolean; timeZone: string }) {
   const visibleRows = rows.slice(0, ACCOUNTS_RECEIVABLE_DISPLAY_CAP)
   return (
     <section className="min-w-0 space-y-3">
@@ -223,7 +222,7 @@ function AccountsReceivableRegister({ rows, unavailable }: { rows: ArRow[]; unav
                   </td>
                   <td className={`${td} whitespace-nowrap text-muted-foreground`}>{item.matter?.matterNumber ?? '—'}</td>
                   <td className={`${td} max-w-[12rem] truncate text-muted-foreground`}>{item.client?.displayName ?? '—'}</td>
-                  <td className={`${td} whitespace-nowrap text-muted-foreground`}>{date(item.dueAt)}</td>
+                  <td className={`${td} whitespace-nowrap text-muted-foreground`}>{date(item.dueAt, timeZone)}</td>
                   <td className={`${td} whitespace-nowrap text-right font-medium text-foreground`}>{money(item.balanceDueMinor, item.currencyCode)}</td>
                 </tr>
               ))}
@@ -238,9 +237,11 @@ function AccountsReceivableRegister({ rows, unavailable }: { rows: ArRow[]; unav
 function TrustSnapshotRegister({
   rows,
   sample,
+  timeZone,
 }: {
   rows: Array<{ id: string; balanceMinor: number; currencyCode: string; asOf: string; ledgerAccount?: { id: string; ledgerNumber: string; client: { displayName: string } } | null }>
   sample: TrustSnapshotSampleSummary
+  timeZone: string
 }) {
   const visibleRows = rows.slice(0, 50)
   return (
@@ -271,7 +272,7 @@ function TrustSnapshotRegister({
                       </span>
                     </td>
                     <td className={`${td} whitespace-nowrap text-muted-foreground`}>{item.ledgerAccount?.ledgerNumber ?? '—'}</td>
-                    <td className={`${td} whitespace-nowrap text-muted-foreground`}>{date(item.asOf)}</td>
+                    <td className={`${td} whitespace-nowrap text-muted-foreground`}>{date(item.asOf, timeZone)}</td>
                     <td className={`${td} whitespace-nowrap text-right font-medium ${item.balanceMinor < 0 ? 'text-destructive' : 'text-foreground'}`}>{money(item.balanceMinor, item.currencyCode)}</td>
                   </tr>
                 )
@@ -382,4 +383,5 @@ function humanEvent(eventType: string) {
   return text ? text.charAt(0).toUpperCase() + text.slice(1) : 'Activity'
 }
 function money(value: number, currency: string) { return formatMinorUnits(value, currency) }
-function date(value: unknown) { return value ? <ViewerTime value={String(value)} style="date" fallback="—" /> : '—' }
+// Dates follow the firm's time zone, as Billing does, so every viewer sees the same due date.
+function date(value: unknown, timeZone: string) { return value ? formatInstant(String(value), timeZone, { includeTime: false, missing: '—' }) : '—' }

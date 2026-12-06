@@ -417,7 +417,7 @@ export async function bookClientConsultation(
       const key = normalizeConflictTerm(row.contact.organizationName || [row.contact.firstName, row.contact.lastName].filter(Boolean).join(' '))
       if (key && !knownAdverse.has(key)) knownAdverse.set(key, row.contact.id)
     }
-    const intake = await tx.intake.create({ data: { firmId: firm.id, intakeNumber: `INT-${suffix}`, title: `${service.name} consultation`, status: 'new', source: 'website', primaryContactId: contact.id, openedById: receiver.userId, assignedToId: receiver.userId, officeId: receiver.officeId, summary, adversePartySummary: firstContact.opposingParties } })
+    const intake = await tx.intake.create({ data: { firmId: firm.id, intakeNumber: `INT-${suffix}`, title: `${service.name} consultation`, status: 'new', source: 'website', practiceAreaId: service.id, primaryContactId: contact.id, openedById: receiver.userId, assignedToId: receiver.userId, officeId: receiver.officeId, summary, adversePartySummary: firstContact.opposingParties } })
     await tx.intakeParticipant.create({ data: { firmId: firm.id, intakeId: intake.id, contactId: contact.id, participantRole: 'prospective_client', status: 'active' } })
     const acceptedAt = new Date()
     const snapshot = { version: 2, serviceId: service.id, title: service.name, description: service.description, minutes: service.consultationMinutes, feeMinor: service.consultationFeeMinor, currencyCode: firm.defaultCurrency, relationship: 'none', acknowledgmentVersion: acknowledgment.version }

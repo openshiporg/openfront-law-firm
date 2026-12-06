@@ -37,6 +37,10 @@ export async function recordPortalDiscoveryPolicy(_root: unknown, args: {
   // Firm configuration authority is inherited from Firm update; not canManagePortal.
   const { firmId, userId } = requirePermission(context, "canManageFirm", { humanOnly: true });
   const policy = normalizePortalPolicy(args.mode, args.statuses);
+  // Only rules the portal enforces may be saved; a rule that never takes effect is refused.
+  if (policy.admission !== "admitted") {
+    throw new Error("Matters can be shared by staff on the matter team, and only while the matter is open, on hold or closing.");
+  }
   const reason = boundedReason(args.reason, "Policy review reason", 5, 2000);
   if (!Number.isSafeInteger(args.expectedRevision) || args.expectedRevision < 0 || args.expectedRevision >= 2_147_483_647) throw new Error("Invalid policy revision.");
   return runSerializableTransaction(context.prisma as any, async (tx: any) => {

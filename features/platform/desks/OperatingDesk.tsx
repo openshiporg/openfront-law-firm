@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { NoRateNotice } from '@/features/platform/billing/components/NoRateNotice'
 import { ArrowRight, Plus } from 'lucide-react'
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
 
@@ -132,6 +133,7 @@ export async function OperatingDesk({
             ...response.data.sections.map((section) => ({ key: section.key, title: section.title, total: section.total })),
             ...(desk !== 'time-expenses' && desk !== 'matters' ? [{ key: 'capture', title: 'New' }] : []),
           ]} />
+          {desk === 'time-expenses' ? <NoRateNotice /> : null}
           {desk === 'time-expenses' ? (
             <div id="capture" className="grid scroll-mt-28 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
               <LocalTimer />
