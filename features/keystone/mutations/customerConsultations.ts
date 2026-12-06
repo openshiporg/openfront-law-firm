@@ -160,8 +160,19 @@ function validTimezone(value: unknown, fallback = 'UTC') {
     return 'UTC'
   }
 }
+// Building a formatter costs far more than using one, and open times check thousands of
+// candidate starts per request, so each time zone keeps a single formatter.
+const clockFormatters = new Map<string, Intl.DateTimeFormat>()
+function clockFormatter(timeZone: string) {
+  let formatter = clockFormatters.get(timeZone)
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    if (clockFormatters.size < 64) clockFormatters.set(timeZone, formatter)
+  }
+  return formatter
+}
 function localClock(date: Date, timeZone: string) {
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(date)
+  const parts = clockFormatter(timeZone).formatToParts(date)
   const part = (type: string) => parts.find((item) => item.type === type)?.value ?? ''
   return { weekday: WEEKDAYS.indexOf(part('weekday')), minute: Number(part('hour')) * 60 + Number(part('minute')), day: `${part('year')}-${part('month')}-${part('day')}` }
 }
@@ -254,7 +265,14 @@ function openSlots(hosts: Host[], busy: Map<string, Array<{ start: number; end: 
   const first = Math.ceil((now + BOOKING_LEAD_MS) / CANDIDATE_STEP_MS) * CANDIDATE_STEP_MS
   for (let at = first; at <= now + horizonMs && slots.length < MAX_OFFERED_SLOTS; at += CANDIDATE_STEP_MS) {
     const start = new Date(at), end = new Date(at + minutes * 60_000)
-    const open = hosts.some((host) => insideConsultationHours(start, end, host.timezone) &&
+    // Hosts mostly share one time zone, so the hours rule is answered once per zone per start.
+    const inHours = new Map<string, boolean>()
+    const withinHours = (timezone: string) => {
+      let answer = inHours.get(timezone)
+      if (answer === undefined) { answer = insideConsultationHours(start, end, timezone); inHours.set(timezone, answer) }
+      return answer
+    }
+    const open = hosts.some((host) => withinHours(host.timezone) &&
       !(busy.get(host.userId) ?? []).some((interval) => interval.start < end.getTime() && interval.end > start.getTime()))
     if (open) slots.push({ startsAt: start.toISOString(), endsAt: end.toISOString() })
   }

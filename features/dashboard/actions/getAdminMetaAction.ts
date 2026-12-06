@@ -163,3 +163,26 @@ export async function getAdminMetaAction(listKey?: string): Promise<KeystoneResp
     }
   }
 }
+
+// The sidebar and layout need only each list's name, path and visibility. The full field
+// metadata is large (every field of every model), so it is not sent with every page.
+const getCachedNavMeta = cache(async (): Promise<KeystoneResponse<any>> => {
+  const response = await keystoneClient(`
+    query KsFetchNavMeta {
+      keystone { adminMeta { lists { key path label singular plural isHidden } } }
+    }
+  `)
+  if (!response.success) return response
+  const adminMeta = response.data?.keystone?.adminMeta
+  if (!adminMeta) return { success: false, error: 'Admin meta not found in response' }
+  return { success: true, data: { lists: adminMeta.lists } }
+})
+
+export async function getNavMetaAction(): Promise<KeystoneResponse<any>> {
+  try {
+    return await getCachedNavMeta()
+  } catch {
+    console.error("Dashboard operation failed (details redacted).")
+    return { success: false, error: "Unknown error" }
+  }
+}

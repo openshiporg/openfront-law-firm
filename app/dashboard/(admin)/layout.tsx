@@ -1,12 +1,13 @@
 export const dynamic = 'force-dynamic';
 
 import { DashboardLayout } from '@/features/dashboard/components/DashboardLayout';
-import { getAdminMetaAction, getAuthenticatedUser } from '@/features/dashboard/actions';
+import { getNavMetaAction, getAuthenticatedUser } from '@/features/dashboard/actions';
 
 export default async function ListLayout({ children }: { children: React.ReactNode }) {
-  // Fetch adminMeta and user data server-side to avoid loading states
+  // Fetch the sidebar's list names and the user server-side to avoid loading states.
+  // Full field metadata is loaded only by the screens that need it.
   const [adminMetaResponse, userResponse] = await Promise.all([
-    getAdminMetaAction(),
+    getNavMetaAction(),
     getAuthenticatedUser()
   ]);
   

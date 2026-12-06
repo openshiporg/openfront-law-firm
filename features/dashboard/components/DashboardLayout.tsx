@@ -135,7 +135,7 @@ export function DashboardLayout({ children, adminMeta, authenticatedItem }: Dash
     <ErrorBoundary>
       <QueryProvider>
         <DashboardProvider>
-          <AdminMetaProvider initialData={adminMeta}>
+          <AdminMetaProvider>
             <AiConfigProvider>
               <ChatModeProvider user={authenticatedItem}>
                 <SidebarProvider defaultOpenRight={false}>

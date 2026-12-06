@@ -5,7 +5,7 @@
 
 'use client'
 
-import React, { createContext, useContext, ReactNode } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react'
 import { useAdminMetaQuery } from './useAdminMeta.query'
 
 // Types
@@ -50,9 +50,13 @@ const AdminMetaContext = createContext<{
   error: Error | null
   isLoading: boolean
   refetch: () => void
+  request: () => void
 } | null>(null)
 
-// Context Provider (migrated to React Query)
+// Context Provider (migrated to React Query).
+// Full metadata covers every field of every model. The data-model screens pass it in from
+// the server (initialData). Everywhere else it is fetched only once a component on the page
+// asks for it (useAdminMeta and the hooks built on it), then cached.
 export function AdminMetaProvider({
   children,
   initialData
@@ -60,7 +64,10 @@ export function AdminMetaProvider({
   children: ReactNode
   initialData?: AdminMeta
 }) {
+  const [wanted, setWanted] = useState(false)
+  const request = useCallback(() => setWanted(true), [])
   const { data, error, isLoading, refetch } = useAdminMetaQuery(undefined, {
+    enabled: wanted || Boolean(initialData),
     // IMPORTANT: Use placeholderData instead of initialData for SSR
     // This allows the query to be invalidated and refetched properly
     placeholderData: initialData,
@@ -72,7 +79,8 @@ export function AdminMetaProvider({
         adminMeta: data || null,
         error: error as Error | null,
         isLoading,
-        refetch
+        refetch,
+        request
       }}
     >
       {children}
@@ -89,6 +97,8 @@ export function useAdminMeta() {
   if (!context) {
     throw new Error('useAdminMeta must be used within AdminMetaProvider')
   }
+  const { request } = context
+  useEffect(() => { request() }, [request])
   return context
 }
 
