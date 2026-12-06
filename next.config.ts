@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
       bodySizeLimit: '10mb',
     },
   },
+  // Addresses people type or other sites link to by habit lead to the booking page.
+  async redirects() {
+    return ['/book', '/booking', '/schedule', '/appointments'].map((source) => ({ source, destination: '/consultation', permanent: false }))
+  },
   images: {
     remotePatterns: [
       {
