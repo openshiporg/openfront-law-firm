@@ -31,14 +31,13 @@ export async function getPublishedAttorneys(firmPublished: boolean, slug?: strin
       take: 100,
       select: { slug: true, name: true, title: true, focus: true, biography: true, admissions: true, email: true, photo_id: true, photo_extension: true, practiceAreas: { select: { name: true, publicSlug: true, isPublic: true, status: true } } },
     }) as Row[]
-    const sign = async (row: Row) => {
-      if (!row.photo_id || !row.photo_extension) return null
-      try { return await keystoneContext.sudo().images('my_images').getUrl(row.photo_id, row.photo_extension as Parameters<ReturnType<typeof keystoneContext.images>['getUrl']>[1]) } catch { return null }
-    }
+    // A stable address per upload, so browsers can keep the portrait (see app/api/attorney-photo).
+    const photoAddress = (row: Row) => row.photo_id && row.photo_extension
+      ? `/api/attorney-photo/${encodeURIComponent(row.photo_id)}.${encodeURIComponent(row.photo_extension)}`
+      : null
     const published = rows.filter((row) => row.slug)
-    const photos = await Promise.all(published.map(sign))
-    return published.map((row, index) => ({
-      photoUrl: photos[index],
+    return published.map((row) => ({
+      photoUrl: photoAddress(row),
       slug: row.slug as string,
       name: row.name,
       title: row.title?.trim() || null,
