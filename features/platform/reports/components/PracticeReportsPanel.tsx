@@ -103,7 +103,8 @@ export async function PracticeReportsPanel({ auditPage = 1, reportDeadlinePage =
         </div>
       </div>
 
-      <div className="grid min-w-0 gap-6 xl:grid-cols-2">
+      {/* One register per row: side by side at 1440 the receivables table cut off its Balance due column. */}
+      <div className="grid min-w-0 gap-6">
         <AccountsReceivableRegister rows={ar} unavailable={arSourceRows === null} timeZone={timeZone} />
         <TrustSnapshotRegister rows={snapshots} sample={trustSample} timeZone={timeZone} />
       </div>

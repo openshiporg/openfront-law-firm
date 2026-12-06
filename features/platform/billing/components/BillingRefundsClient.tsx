@@ -259,7 +259,8 @@ export function BillingRefundsClient({ setup, actions }: { setup: RefundSetup; a
                   {statusLabel(refund.reason)} · {refund.paymentNumber ?? 'Payment'}{refund.invoiceNumber ? ` · ${refund.invoiceNumber}` : ''} · requested {formatInstant(refund.requestedAt, setup.timeZone, { includeTime: false })}{refund.requestedByName ? ` by ${refund.requestedByName}` : ''}
                   {refund.approvedByName ? ` · approved by ${refund.approvedByName}` : ''}
                 </p>
-                {refund.explanation ? <p className="min-w-0 text-sm text-foreground [overflow-wrap:anywhere]">{refund.explanation}</p> : null}
+                {/* The written explanation is for whoever still has to act; finished refunds keep it on the record and in the audit log. */}
+                {refund.explanation && !['succeeded', 'cancelled'].includes(refund.status) ? <p className="min-w-0 text-sm text-foreground [overflow-wrap:anywhere]">{refund.explanation}</p> : null}
                 {refund.status === 'cancelled' && refund.failureReason ? <p className="text-xs text-muted-foreground">Rejected: {refund.failureReason}</p> : null}
                 {refund.status === 'failed' && refund.failureReason ? <p className="text-xs text-destructive">Failed: {refund.failureReason}</p> : null}
                 {refund.status === 'requested' ? <ReviewControls refund={refund} viewerId={setup.viewerId} /> : null}
