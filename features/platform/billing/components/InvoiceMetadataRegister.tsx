@@ -42,7 +42,37 @@ export function InvoiceMetadataRegister({
       ) : (
         <div className={register.items.length ? 'min-w-0 overflow-x-auto rounded-[6px] border border-border bg-card' : 'min-w-0 border-t border-border'}>
           {register.items.length ? (
-            <table className="w-full min-w-[44rem] border-collapse text-sm">
+            <>
+            {/* Phones: one card per invoice, so status, due date and balance are never off screen. */}
+            <ul className="divide-y divide-border md:hidden">
+              {register.items.map((item) => {
+                const createdAt = creationInstant(item.createdAt)
+                const number = item.invoiceNumber ?? 'Invoice'
+                const actionHref = item.invoiceNumber && actionableStatuses.includes(item.status ?? '')
+                  ? registerHref('billing', { view: 'invoices', q: item.invoiceNumber })
+                  : null
+                return (
+                  <li key={item.id} className="grid gap-2 px-4 py-3 text-sm">
+                    <div className="flex min-w-0 items-baseline justify-between gap-3">
+                      <span className="lf-figures min-w-0 font-medium">
+                        {actionHref ? <Link href={actionHref} className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 hover:decoration-foreground">{number}</Link> : number}
+                      </span>
+                      <span className="lf-figures shrink-0 whitespace-nowrap text-right font-semibold">{formatMoneyLabel(item.balanceDueMinor, item.currencyCode)}<span className="block text-xs font-normal text-muted-foreground">of {formatMoneyLabel(item.totalMinor, item.currencyCode)}</span></span>
+                    </div>
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="min-w-0 truncate">{item.clientName ?? 'Client restricted'}</span>
+                      {item.matterId ? <Link href={`/dashboard/platform/matters/${encodeURIComponent(item.matterId)}#invoices`} className="rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-[var(--lf-rust)]/40"><FileLabel>{item.matterNumber ?? 'Matter'}</FileLabel></Link> : <span className="text-xs text-muted-foreground">Matter restricted</span>}
+                    </div>
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                      <StatusText status={item.status ?? 'unknown'} />
+                      <span className="lf-figures">Due {formatInstant(item.dueAt, timeZone, { includeTime: false, missing: 'not set' })}</span>
+                      <span className="lf-figures">Created <time dateTime={createdAt ?? undefined}>{formatInstant(item.createdAt, timeZone, { includeTime: false, missing: 'unavailable' })}</time></span>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+            <table className="hidden w-full min-w-[44rem] border-collapse text-sm md:table">
               <thead>
                 <tr className="border-b border-border">
                   <th scope="col" className={th}>Invoice</th>
@@ -79,6 +109,7 @@ export function InvoiceMetadataRegister({
                 })}
               </tbody>
             </table>
+            </>
           ) : (
             <p role="status" className="py-3 text-sm text-muted-foreground">{register.total ? 'No invoices on this page' : 'No invoices yet'}</p>
           )}

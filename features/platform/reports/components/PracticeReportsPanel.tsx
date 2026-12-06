@@ -207,7 +207,23 @@ function AccountsReceivableRegister({ rows, unavailable, timeZone }: { rows: ArR
         <EmptyState title={unavailable ? 'Invoices are hidden for your role.' : 'No unpaid invoices.'} />
       ) : (
         <div className="overflow-x-auto rounded-[6px] border border-border bg-card">
-          <table className="w-full min-w-[34rem] text-sm tabular-nums">
+          {/* Phones: one card per invoice, so the balance due is never off screen. */}
+          <ul className="divide-y divide-border text-sm tabular-nums md:hidden">
+            {visibleRows.map((item) => (
+              <li key={item.id} className="grid gap-1.5 px-4 py-3">
+                <div className="flex min-w-0 items-baseline justify-between gap-3">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <StatusDot tone={statusTone(item.status)} />
+                    <span className="truncate font-medium text-foreground">{item.invoiceNumber}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">{statusLabel(item.status)}</span>
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap font-medium text-foreground">{money(item.balanceDueMinor, item.currencyCode)}</span>
+                </div>
+                <p className="min-w-0 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]">{[item.client?.displayName, item.matter?.matterNumber ? `Matter ${item.matter.matterNumber}` : null, `Due ${date(item.dueAt, timeZone)}`].filter(Boolean).join(' · ')}</p>
+              </li>
+            ))}
+          </ul>
+          <table className="hidden w-full min-w-[34rem] text-sm tabular-nums md:table">
             <thead className="border-b border-border bg-muted/40">
               <tr><th className={th}>Invoice</th><th className={th}>Matter</th><th className={th}>Client</th><th className={th}>Due</th><th className={`${th} text-right`}>Balance due</th></tr>
             </thead>

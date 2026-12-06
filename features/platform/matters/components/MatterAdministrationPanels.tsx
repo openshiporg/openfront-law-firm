@@ -221,9 +221,12 @@ export function ConfidentialityPanel({ matterId, confidentiality }: { matterId: 
     <Panel id="confidentiality" title={<div className="flex min-w-0 items-center gap-2"><StatusDot tone={confidentiality === 'restricted' ? 'amber' : 'emerald'} /><h2 className="text-sm font-semibold text-foreground">Confidentiality</h2><span className="text-xs text-muted-foreground">{statusLabel(confidentiality)}</span></div>}>
       <form {...actionForm} className="grid gap-4">
         <input type="hidden" name="matterId" value={matterId} />
-        <ChoiceTrack key={confidentiality} name="confidentiality" label="Level" defaultValue={target} options={[['standard', 'Standard'], ['restricted', 'Restricted']]} />
+        {/* The current level is stated in words and the only action is the change, so a
+            highlighted choice can never be mistaken for the level the matter is at. */}
+        <input type="hidden" name="confidentiality" value={target} />
+        <p className="text-sm leading-6 text-foreground">This matter is <span className="font-semibold">{statusLabel(confidentiality)}</span>.</p>
         <ReasonField id="confidentiality-reason" minLength={10} />
-        <FormFooter state={state} pending={pending} label="Change confidentiality" />
+        <FormFooter state={state} pending={pending} label={target === 'restricted' ? 'Make restricted' : 'Make standard'} />
       </form>
     </Panel>
   )
