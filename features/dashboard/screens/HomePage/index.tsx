@@ -9,7 +9,8 @@ import { PlusIcon, Database } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { PageContainer } from '../../components/PageContainer'
-import { getAdminMetaAction, getListCounts } from '../../actions'
+import { getListCounts } from '../../actions'
+import { getListCardMetaAction } from '../../actions/getAdminMetaAction'
 import { cn } from '@/lib/utils'
 
 interface ListCardProps {
@@ -26,7 +27,8 @@ function ListCard({ list, count, hideCreate = false }: ListCardProps) {
     <Card className={cn(
       'relative bg-gradient-to-bl from-background to-muted/80 shadow-xs hover:bg-muted transition-colors'
     )}>
-      <Link href={href}>
+      {/* No background preloading: this page links to every model, and each of those pages is heavy. */}
+      <Link href={href} prefetch={false}>
         <CardContent className="p-4">
           <h3 className="text-sm font-semibold text-foreground">
             {list.label}
@@ -45,6 +47,7 @@ function ListCard({ list, count, hideCreate = false }: ListCardProps) {
       {!hideCreate && !isSingleton && (
         <Link 
           href={`/dashboard/${list.path}/create`}
+          prefetch={false}
           className="absolute top-3 right-3"
         >
           <Button
@@ -76,7 +79,7 @@ function EmptyState() {
 
 export async function HomePage() {
   // Fetch admin meta server-side
-  const adminMetaResponse = await getAdminMetaAction()
+  const adminMetaResponse = await getListCardMetaAction()
   
   if (!adminMetaResponse.success) {
     console.error('Failed to fetch admin meta:', adminMetaResponse.error)

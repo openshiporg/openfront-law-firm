@@ -186,3 +186,34 @@ export async function getNavMetaAction(): Promise<KeystoneResponse<any>> {
     return { success: false, error: "Unknown error" }
   }
 }
+
+// The data-model index shows one card per list: its name, link and item count. It does not
+// need any list's fields.
+const getCachedListCardMeta = cache(async (): Promise<KeystoneResponse<any>> => {
+  const response = await keystoneClient(`
+    query KsFetchListCardMeta {
+      keystone { adminMeta { lists { key listQueryName path label singular plural isSingleton isHidden hideCreate } } }
+    }
+  `)
+  if (!response.success) return response
+  const adminMeta = response.data?.keystone?.adminMeta
+  if (!adminMeta) return { success: false, error: 'Admin meta not found in response' }
+  return {
+    success: true,
+    data: {
+      lists: adminMeta.lists.map((list: any) => {
+        const gqlNames = getGraphQLNames(list.key, { plural: list.plural, listQueryName: list.listQueryName })
+        return { ...list, gqlNames, graphql: { names: gqlNames } }
+      }),
+    },
+  }
+})
+
+export async function getListCardMetaAction(): Promise<KeystoneResponse<any>> {
+  try {
+    return await getCachedListCardMeta()
+  } catch {
+    console.error("Dashboard operation failed (details redacted).")
+    return { success: false, error: "Unknown error" }
+  }
+}
