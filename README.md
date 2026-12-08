@@ -14,6 +14,8 @@ Openfront Law Firm is a self-hostable legal practice and client-collaboration ap
 |---|---|
 | **Storefront** | [law-firm.openship.org](https://law-firm.openship.org) |
 | **Dashboard** | [law-firm.openship.org/dashboard](https://law-firm.openship.org/dashboard) |
+| **User** | `law-firm@openship.org` |
+| **Password** | `GyjW9g5aIUpWnEn0ttNEv1M_` |
 
 [Learn more →](https://openship.org/products/openfront-law-firm)
 
