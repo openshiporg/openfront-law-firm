@@ -167,7 +167,7 @@ export async function recordPayment(_previous: PaymentActionState, formData: For
       receivedAt: receivedAt.toISOString(),
       reference,
     })
-    if (!recorded.success) return { ok: false, message: 'The payment was not recorded. Check payment permission and matter access.' }
+    if (!recorded.success) return { ok: false, message: 'The payment was not recorded. You may not be on this matter\u2019s team with \u201cCan bill\u201d. Ask a matter manager to add you under Team access on the matter, then try again.' }
     const payment = recorded.data.recordManualPayment.payment
     revalidateBilling()
     const allocation = await allocate(payment.id, invoice.id, amountMinor, `${key}-allocation`)
