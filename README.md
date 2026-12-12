@@ -1,4 +1,4 @@
-![openfront-law-firm](.github/logo.svg)
+![openfront-law-firm](https://github.com/user-attachments/assets/fcbad13c-8165-42d2-8d84-8e7f2e84a9e8)
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fopenshiporg%2Fopenfront-law-firm&env=DATABASE_URL%2CSESSION_SECRET)
 
