@@ -39,10 +39,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (typeof paymentId !== "string" || !paymentId) return NextResponse.json({ received: true, ignored: true });
     const known = await prisma.payment.findFirst({ where: { id: paymentId, firmId: provider.firmId }, include: { paymentProvider: true } });
     if (!known) return NextResponse.json({ received: true, ignored: true });
-    const key = `provider-webhook:${provider.id}:${verified.event.id}`;
-    const prior = await prisma.idempotencyKey.findUnique({ where: { idempotencyKey: key } });
-    if (prior?.recoveryPoint === "completed") return NextResponse.json({ received: true, duplicate: true });
-    if (!prior) await prisma.idempotencyKey.create({ data: { idempotencyKey: key, requestMethod: "POST", requestPath: "payment-provider-webhook", requestParams: { providerId, eventId: verified.event.id }, recoveryPoint: "verified", lockedAt: new Date() } });
+    // Redeliveries are safe without an event table: reconcilePaymentByProviderId captures under an
+    // advisory lock and reports `replayed` once the payment is already captured, so side effects run once.
     const payment = await prisma.payment.findFirst({ where: { id: paymentId, firmId: resource.metadata?.firmId } });
     // One endpoint serves every provider record that uses the same provider account (operating and trust).
     if (!payment || resource.metadata?.firmId !== known.firmId || !sameProviderAccount(known.paymentProvider, provider)) throw new Error("Provider event does not correlate to this payment.");
@@ -52,8 +50,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (settled?.status === "captured" && !(settled as any).replayed) await afterConsultationPaymentCaptured(prisma, payment.id);
     // A redelivered event for a fee whose cancellation refund failed retries that refund.
     else if ((settled as any)?.replayed) await afterConsultationPaymentCaptured(prisma, payment.id, true);
-    await prisma.idempotencyKey.update({ where: { idempotencyKey: key }, data: { recoveryPoint: "completed", responseCode: 200, responseBody: { paymentId }, lockedAt: null } });
-    return NextResponse.json({ received: true });
+    return NextResponse.json({ received: true, ...((settled as any)?.replayed ? { duplicate: true } : {}) });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Webhook processing failed" }, { status: 400 });
   }
