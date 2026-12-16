@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
+import { refusalOr } from '@/features/dashboard/lib/security'
 import { commandResult, formText, type CommandState } from '@/features/platform/components/commandState'
 import { zonedWallTimeToInstant } from '@/features/platform/lib/datetime'
 import { getFirmTimeZone } from '@/features/platform/lib/firmTimeZone'
@@ -48,7 +49,7 @@ export async function scheduleConsultationCommand(previous: CommandState, formDa
         scheduleConsultation(consultationId: $consultationId, startsAt: $startsAt, endsAt: $endsAt, hostId: $hostId, officeId: $officeId, location: $location, reason: $reason) { id status }
       }
     `, { consultationId, startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString(), hostId, officeId: officeId || null, location: location || null, reason: reason || null })
-    if (!response.success) throw new Error('The consultation was not scheduled. Intake management permission is required, and the office must be active.')
+    if (!response.success) throw new Error(refusalOr(response.error, 'Scheduling could not be confirmed. Reload the consultation to check its current time before trying again.'))
     revalidatePath(`/dashboard/platform/work/consultation/${encodeURIComponent(consultationId)}`)
     revalidatePath('/dashboard/platform/work')
     revalidatePath('/dashboard/platform/intake')
